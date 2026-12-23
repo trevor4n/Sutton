@@ -38,7 +38,8 @@ body{
     box-sizing: border-box; 
 }
 .wrap{
-    /* Three zones: +/- on the left, Start in the exact center, streak and high score on the right */
+    /* Three zones: the monogram and -/+ on the left, Start in the exact center, streak and high
+       score on the right. Wide screens move -/+ to the right of Start (see the wide layout below). */
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     justify-items: center;
@@ -54,10 +55,36 @@ body{
     align-items: center;
     width: 100%;
 }
-/* The monogram (desktop only, added by script.js). Its 3D canvas overhangs this box a little. */
+/* The monogram (desktop only, added by script.js). Its 3D canvas overhangs this box a little.
+   Sized to fit inside a pad: at 7.5vmin tall it is 13.3vmin wide, a 15.2vmin diagonal against
+   the pad's 16vmin circle. */
 trevs-monogram{
-    height: 9vmin;
+    height: 7.5vmin;
     cursor: pointer;
+}
+/* - and + sit side by side (minus first), with a gap wide enough that the hover halo of one
+   never reaches the other */
+.difficulty{
+    display: flex;
+    flex-direction: row-reverse; /* + comes first in the HTML */
+    gap: 2vmin;
+}
+/* Wide layout: the monogram and -/+ flank Start in two equal columns, so they balance each other
+   and Start stays in the exact center. Streak and high score take the far right. Needs a window
+   at least 1.6 times wider than tall; anything squarer keeps the three zones above. */
+@media screen and (min-width: 801px) and (min-aspect-ratio: 8/5){
+    .wrap{
+        grid-template-columns: minmax(0, 1fr) 24vmin auto 24vmin minmax(0, 1fr);
+        grid-template-areas: ". brand start difficulty scores";
+    }
+    .controls{
+        display: contents; /* its children become items of .wrap's grid */
+    }
+    /* Both sit the same distance from Start, whatever their own widths */
+    trevs-monogram{ grid-area: brand; justify-self: end; margin-right: 3vmin; }
+    .difficulty{ grid-area: difficulty; justify-self: start; margin-left: 3vmin; }
+    #suttonButton{ grid-area: start; }
+    .scores{ grid-area: scores; }
 }
 @media screen and (max-width: 800px){
     trevs-monogram{
@@ -78,9 +105,9 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     justify-content: space-evenly;
     width: 100%;
 }
-@media screen and (max-width: 800px){
+@media screen and (max-width: 800px), screen and (max-aspect-ratio: 1/1){
     .scores{
-        /* Stacked on phones, mirroring the stacked +/- on the left, so Start stays centered */
+        /* Stacked on phones and upright tablets, where two side by side don't fit beside Start */
         flex-direction: column;
         align-items: center;
         gap: 0.5em;
@@ -152,6 +179,16 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 }
 #plus::after{
     transform: translate(-50%, -50%) rotate(90deg);
+}
+@media screen and (max-width: 800px){
+    /* Bigger targets for thumbs: side by side there is room for it */
+    #plus, #minus{
+        width: 11vmin;
+        height: 11vmin;
+    }
+    .difficulty{
+        gap: 3vmin;
+    }
 }
 .wrapper{
     display: grid;
