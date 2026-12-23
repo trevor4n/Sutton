@@ -56,10 +56,10 @@ body{
     width: 100%;
 }
 /* The monogram (desktop only, added by script.js). Its 3D canvas overhangs this box a little.
-   Sized to fit inside a pad: at 7.5vmin tall it is 13.3vmin wide, a 15.2vmin diagonal against
-   the pad's 16vmin circle. */
+   Sized to fit a pad exactly: at 7.87vmin tall it is 13.9vmin wide, and its corner-to-corner
+   length is the pad's 16vmin, so its four corners would just touch the pad's circle. */
 trevs-monogram{
-    height: 7.5vmin;
+    height: 7.87vmin;
     cursor: pointer;
 }
 /* + and - sit side by side (plus first), with a gap wide enough that the hover halo of one
