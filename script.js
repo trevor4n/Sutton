@@ -137,6 +137,7 @@ function grabSomeFruit(){
         // console.log(fruitBundle)
         state = 'landing'
         shuffleFruit()
+        gameplayDifficulty = fullestGrid()
         console.log(genGrid())
         scoreFramePhotos()        
         pb.style.visibility = 'visible'
@@ -169,6 +170,31 @@ function shuffleFruit(){
     }
 }
 
+// How many columns a grid of this many pads uses
+function colsFor(gs){
+    if((gs % 4 == 0) && (gs >= 12)){ return 4 }
+    if((gs % 3) == 0){ return 3 }
+    return 2
+}
+
+// The grid the game opens with: the one with the most pads that still leaves clear space around
+// every pad, so the play area looks full but not crowded. Space is measured between neighbouring
+// pads, across and down, and must be at least 0.4 of a pad. That works out to 12 pads on a
+// landscape screen and 16 on an upright phone or tablet. + and - still reach every size.
+function fullestGrid(){
+    let pad = Math.min(window.innerWidth, window.innerHeight) * 0.16 // .grid-item is 16vmin wide
+    let gap = parseFloat(getComputedStyle(wrapper).rowGap) || 0
+    let best = 0
+    grid.forEach((gs, i) => {
+        let c = colsFor(gs)
+        let r = gs / c
+        let across = (wrapper.clientWidth + gap) / c - pad
+        let down = (wrapper.clientHeight + gap) / r - pad
+        if(Math.min(across, down) >= pad * 0.4){ best = i }
+    })
+    return best
+}
+
 function genGrid(){
     // console.log('generating grid ⏳⏳⌛')
     wrapper.innerHTML = ''
@@ -176,13 +202,7 @@ function genGrid(){
     padCount = 0
     let gs = grid[gameplayDifficulty]
 
-    if((gs % 4 == 0) && (gs >= 12)){
-        cols = 4
-    } else if((gs % 3) == 0){
-        cols = 3
-    } else{
-        cols = 2
-    }
+    cols = colsFor(gs)
     rows = gs / cols
 
     for(let r = 0; r < rows; r++){
