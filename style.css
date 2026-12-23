@@ -104,9 +104,10 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     justify-content: space-evenly;
     width: 100%;
 }
-@media screen and (max-width: 800px), screen and (max-aspect-ratio: 1/1){
+@media screen and (max-aspect-ratio: 1/1){
     .scores{
-        /* Stacked on phones and upright tablets, where two side by side don't fit beside Start */
+        /* Stacked on upright screens, where two side by side don't fit beside Start.
+           Upright phones use their own layout instead (see "Upright phones" below). */
         flex-direction: column;
         align-items: center;
         gap: 0.5em;
@@ -198,6 +199,30 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     height: 72vh;
     height: 72dvh;
 }
+/* Upright phones: streak on the left of Start, high score on the right, + and - under Start.
+   The top bar is a little taller here to hold the second row; the pads have height to spare. */
+@media screen and (max-width: 800px) and (max-aspect-ratio: 3/4){
+    .wrap{
+        grid-template-areas:
+            "streak start high"
+            ".      difficulty .";
+        row-gap: 2.5vmin;
+        align-content: center;
+        height: 24vh;
+        height: 24dvh;
+    }
+    .wrapper{
+        height: 68vh;
+        height: 68dvh;
+    }
+    .controls, .scores{
+        display: contents; /* their children become items of .wrap's grid */
+    }
+    #streak{ grid-area: streak; }
+    #highScore{ grid-area: high; }
+    #suttonButton{ grid-area: start; }
+    .difficulty{ grid-area: difficulty; }
+}
 .wrapped{
     /* justify-content: space-evenly; */
     display: flex;
@@ -220,8 +245,10 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     display: flex;
     align-items: center;
     overflow: hidden;
-    width: 16vmin;
-    height: 16vmin;
+    /* 16vmin across, but never taller than its grid cell: after a phone is turned sideways with
+       16 pads showing, the rows are shorter than a pad, and pads would otherwise overlap */
+    height: min(16vmin, 100%);
+    aspect-ratio: 1 / 1;
     color: white;
     text-shadow: 2px 2px 4px black;
     border-style: solid;
