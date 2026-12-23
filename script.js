@@ -21,6 +21,7 @@ let cols = 2
 let rows = 2
 let grid = [4, 6, 8, 9, 12, 16]
 let gameplayDifficulty = 0
+let autoGrid = true // the game picks the grid size until the player presses + or -
 let fruitBundle = []
 
 
@@ -100,6 +101,7 @@ function sizedPhoto(photo, width){
 }
 
 pb.addEventListener('click', () => {
+    autoGrid = false
     if(gameplayDifficulty < grid.length - 1){
         gameplayDifficulty++
         console.log(genGrid())
@@ -107,6 +109,7 @@ pb.addEventListener('click', () => {
 })
 
 mb.addEventListener('click', () => {
+    autoGrid = false
     if(gameplayDifficulty > 0){
         gameplayDifficulty--
         console.log(genGrid())
@@ -194,6 +197,15 @@ function fullestGrid(){
     })
     return best
 }
+
+// Turning a phone changes which grid fills the screen. Between games the grid switches to match.
+// During a game the pads stay as they are, so the pattern in play isn't lost; the grid is
+// picked again when that game ends (see gameOver).
+window.matchMedia('(orientation: portrait)').addEventListener('change', () => {
+    if(!autoGrid || starting || (state !== 'landing' && state !== 'play-again')){ return }
+    gameplayDifficulty = fullestGrid() // reading the play area's size here already reflects the turn
+    genGrid()
+})
 
 function genGrid(){
     // console.log('generating grid ⏳⏳⌛')
@@ -340,6 +352,7 @@ function gameOver(p, pExpected){
         mb.style.visibility = 'visible'
 
         shuffleFruit() // new fruit for the next game
+        if(autoGrid){ gameplayDifficulty = fullestGrid() } // the phone may have been turned mid-game
         genGrid()
         state = 'play-again'
     }, 2500)
