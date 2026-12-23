@@ -173,8 +173,14 @@ function shuffleFruit(){
     }
 }
 
+// A phone held sideways: the play area is short and very wide
+const shortAndWide = window.matchMedia('(orientation: landscape) and (max-height: 500px)')
+
 // How many columns a grid of this many pads uses
 function colsFor(gs){
+    // Sideways on a phone, 12 pads sit in two rows of six. Three rows of four would leave the rows
+    // tight (about half a pad apart) and the columns far apart (over two pads).
+    if(gs == 12 && shortAndWide.matches){ return 6 }
     if((gs % 4 == 0) && (gs >= 12)){ return 4 }
     if((gs % 3) == 0){ return 3 }
     return 2
@@ -183,7 +189,8 @@ function colsFor(gs){
 // The grid the game opens with: the one with the most pads that still leaves clear space around
 // every pad, so the play area looks full but not crowded. Space is measured between neighbouring
 // pads, across and down, and must be at least 0.4 of a pad. That works out to 12 pads on a
-// landscape screen and 16 on an upright phone or tablet. + and - still reach every size.
+// landscape screen (two rows of six on a sideways phone) and 16 on an upright phone or tablet.
+// + and - still reach every size.
 function fullestGrid(){
     let pad = Math.min(window.innerWidth, window.innerHeight) * 0.16 // .grid-item is 16vmin wide
     let gap = parseFloat(getComputedStyle(wrapper).rowGap) || 0
@@ -199,13 +206,28 @@ function fullestGrid(){
 }
 
 // Turning a phone changes which grid fills the screen. Between games the grid switches to match.
-// During a game the pads stay as they are, so the pattern in play isn't lost; the grid is
-// picked again when that game ends (see gameOver).
-window.matchMedia('(orientation: portrait)').addEventListener('change', () => {
-    if(!autoGrid || starting || (state !== 'landing' && state !== 'play-again')){ return }
-    gameplayDifficulty = fullestGrid() // reading the play area's size here already reflects the turn
-    genGrid()
-})
+// During a game the same pads stay, so the pattern in play isn't lost: they are only set out
+// again in the columns that suit the new shape. The grid is picked again when that game ends
+// (see gameOver).
+function onScreenTurned(){
+    let betweenGames = !starting && (state === 'landing' || state === 'play-again')
+    if(autoGrid && betweenGames){
+        gameplayDifficulty = fullestGrid() // reading the play area's size here already reflects the turn
+        genGrid()
+    } else if(pads.length){
+        setOutGrid(pads.length)
+    }
+}
+window.matchMedia('(orientation: portrait)').addEventListener('change', onScreenTurned)
+shortAndWide.addEventListener('change', onScreenTurned)
+
+// Columns and rows for this many pads, handed to the CSS grid (.wrapper)
+function setOutGrid(gs){
+    cols = colsFor(gs)
+    rows = gs / cols
+    wrapper.style.setProperty("--grid-cols", cols)
+    wrapper.style.setProperty("--grid-rows", rows)
+}
 
 function genGrid(){
     // console.log('generating grid ⏳⏳⌛')
@@ -214,8 +236,7 @@ function genGrid(){
     padCount = 0
     let gs = grid[gameplayDifficulty]
 
-    cols = colsFor(gs)
-    rows = gs / cols
+    setOutGrid(gs)
 
     for(let r = 0; r < rows; r++){
         for(let c = 0; c < cols; c++){
@@ -248,9 +269,6 @@ function genGrid(){
         }
     }
 
-    wrapper.style.setProperty("--grid-cols", cols)
-    wrapper.style.setProperty("--grid-rows", rows)
-    
     return 'grid generated'
 }
 
