@@ -38,8 +38,8 @@ body{
     box-sizing: border-box; 
 }
 .wrap{
-    /* Three zones: the monogram and -/+ on the left, Start in the exact center, streak and high
-       score on the right. Wide screens move -/+ to the right of Start (see the wide layout below). */
+    /* Three zones: the monogram and +/- on the left, Start in the exact center, streak and high
+       score on the right. Wide screens move +/- to the right of Start (see the wide layout below). */
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     justify-items: center;
@@ -62,14 +62,13 @@ trevs-monogram{
     height: 7.5vmin;
     cursor: pointer;
 }
-/* - and + sit side by side (minus first), with a gap wide enough that the hover halo of one
+/* + and - sit side by side (plus first), with a gap wide enough that the hover halo of one
    never reaches the other */
 .difficulty{
     display: flex;
-    flex-direction: row-reverse; /* + comes first in the HTML */
     gap: 2vmin;
 }
-/* Wide layout: the monogram and -/+ flank Start in two equal columns, so they balance each other
+/* Wide layout: the monogram and +/- flank Start in two equal columns, so they balance each other
    and Start stays in the exact center. Streak and high score take the far right. Needs a window
    at least 1.6 times wider than tall; anything squarer keeps the three zones above. */
 @media screen and (min-width: 801px) and (min-aspect-ratio: 8/5){
