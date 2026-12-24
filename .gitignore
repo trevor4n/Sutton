@@ -1,8 +1,11 @@
 .jshintrc
 node_modules/ 
 
-# the trevs-monogram release, downloaded by scripts/fetch-monogram.mjs
+# the trevs-monogram release and its tab icons, downloaded by scripts/fetch-monogram.mjs
 /trevs-monogram/
+/favicon.ico
+/favicon-16x16.png
+/favicon-32x32.png
 .env
 .netlify
 
