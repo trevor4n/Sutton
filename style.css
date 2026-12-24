@@ -318,6 +318,25 @@ body.ready{
     color: black;
     text-decoration: none;
 }
+/* Under the pointer (or keyboard focus) the credit glows white, like a lit pad: the words, the
+   still monogram, and on desktop the live monogram beside the link */
+.made-by-text, .made-by-mark, trevs-monogram{
+    transition: text-shadow 0.15s, filter 0.15s;
+}
+@media (hover: hover){
+    .made-by a:hover .made-by-text{
+        text-shadow: 0 0 0.5em rgba(255,255,255,0.95), 0 0 1.2em rgba(255,255,255,0.75);
+    }
+    .made-by a:hover .made-by-mark, .made-by a:hover ~ trevs-monogram{
+        filter: drop-shadow(0 0 0.5rem rgba(255,255,255,0.9));
+    }
+}
+.made-by a:focus-visible{
+    outline: none;
+}
+.made-by a:focus-visible .made-by-text{
+    text-shadow: 0 0 0.5em rgba(255,255,255,0.95), 0 0 1.2em rgba(255,255,255,0.75);
+}
 .made-by-text{
     display: flex;
     flex-direction: column;
