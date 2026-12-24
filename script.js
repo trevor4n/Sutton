@@ -13,7 +13,12 @@ let padCount = 0
 let score = 0
 let hs = 0
 let state = 'gathering'
-let starting = false // true during the 2-second lead-in after Start is clicked
+let starting = false // true during the lead-in after Start is clicked
+
+// The pace of the game, in milliseconds
+const LEAD_IN = 800 // from pressing Start to the first pad lighting up (was 2000)
+const PAD_LIT = 600 // how long a pad stays lit (was 750)
+const PAD_GAP = 300 // the dark pause after a pad, before the next one lights (was 500)
 let pads = []
 let gameSeq = []
 let playerSeq =  []
@@ -21,6 +26,7 @@ let cols = 2
 let rows = 2
 let grid = [4, 6, 8, 9, 12, 16]
 let gameplayDifficulty = 0
+let autoGrid = true // the game picks the grid size until the player presses + or -
 let fruitBundle = []
 
 
@@ -100,6 +106,7 @@ function sizedPhoto(photo, width){
 }
 
 pb.addEventListener('click', () => {
+    autoGrid = false
     if(gameplayDifficulty < grid.length - 1){
         gameplayDifficulty++
         console.log(genGrid())
@@ -107,6 +114,7 @@ pb.addEventListener('click', () => {
 })
 
 mb.addEventListener('click', () => {
+    autoGrid = false
     if(gameplayDifficulty > 0){
         gameplayDifficulty--
         console.log(genGrid())
@@ -137,6 +145,7 @@ function grabSomeFruit(){
         // console.log(fruitBundle)
         state = 'landing'
         shuffleFruit()
+        gameplayDifficulty = fullestGrid()
         console.log(genGrid())
         scoreFramePhotos()        
         pb.style.visibility = 'visible'
@@ -169,6 +178,65 @@ function shuffleFruit(){
     }
 }
 
+// A phone held sideways: the screen is short and very wide. The same test as the sideways layout
+// in style.css, which sets the pads out as one board in the middle.
+const shortAndWide = window.matchMedia('(max-height: 500px) and (min-aspect-ratio: 7/4)')
+
+// How many columns a grid of this many pads uses
+function colsFor(gs){
+    // Sideways on a phone the pads form a board as tall as the screen, so 8 pads sit in two rows
+    // of four instead of four rows of two
+    if(gs == 8 && shortAndWide.matches){ return 4 }
+    if((gs % 4 == 0) && (gs >= 12)){ return 4 }
+    if((gs % 3) == 0){ return 3 }
+    return 2
+}
+
+// The grid the game opens with: the one with the most pads that still leaves clear space around
+// every pad, so the play area looks full but not crowded. Space is measured between neighbouring
+// pads, across and down, and must be at least 0.4 of a pad. That works out to 12 pads on a
+// landscape screen and 16 on an upright phone or tablet. + and - still reach every size.
+function fullestGrid(){
+    // Sideways on a phone the board sizes its own pads (see style.css): 12 is the most that keep
+    // their full size, in three rows of four. 16 need a fourth row, which shrinks every pad.
+    if(shortAndWide.matches){ return grid.indexOf(12) }
+    let pad = Math.min(window.innerWidth, window.innerHeight) * 0.16 // .grid-item is 16vmin wide
+    let gap = parseFloat(getComputedStyle(wrapper).rowGap) || 0
+    let best = 0
+    grid.forEach((gs, i) => {
+        let c = colsFor(gs)
+        let r = gs / c
+        let across = (wrapper.clientWidth + gap) / c - pad
+        let down = (wrapper.clientHeight + gap) / r - pad
+        if(Math.min(across, down) >= pad * 0.4){ best = i }
+    })
+    return best
+}
+
+// Turning a phone changes which grid fills the screen. Between games the grid switches to match.
+// During a game the same pads stay, so the pattern in play isn't lost: they are only set out
+// again in the columns that suit the new shape. The grid is picked again when that game ends
+// (see gameOver).
+function onScreenTurned(){
+    let betweenGames = !starting && (state === 'landing' || state === 'play-again')
+    if(autoGrid && betweenGames){
+        gameplayDifficulty = fullestGrid() // reading the play area's size here already reflects the turn
+        genGrid()
+    } else if(pads.length){
+        setOutGrid(pads.length)
+    }
+}
+window.matchMedia('(orientation: portrait)').addEventListener('change', onScreenTurned)
+shortAndWide.addEventListener('change', onScreenTurned)
+
+// Columns and rows for this many pads, handed to the CSS grid (.wrapper)
+function setOutGrid(gs){
+    cols = colsFor(gs)
+    rows = gs / cols
+    wrapper.style.setProperty("--grid-cols", cols)
+    wrapper.style.setProperty("--grid-rows", rows)
+}
+
 function genGrid(){
     // console.log('generating grid ⏳⏳⌛')
     wrapper.innerHTML = ''
@@ -176,14 +244,7 @@ function genGrid(){
     padCount = 0
     let gs = grid[gameplayDifficulty]
 
-    if((gs % 4 == 0) && (gs >= 12)){
-        cols = 4
-    } else if((gs % 3) == 0){
-        cols = 3
-    } else{
-        cols = 2
-    }
-    rows = gs / cols
+    setOutGrid(gs)
 
     for(let r = 0; r < rows; r++){
         for(let c = 0; c < cols; c++){
@@ -216,9 +277,6 @@ function genGrid(){
         }
     }
 
-    wrapper.style.setProperty("--grid-cols", cols)
-    wrapper.style.setProperty("--grid-rows", rows)
-    
     return 'grid generated'
 }
 
@@ -231,6 +289,7 @@ async function suttonButton(){
         return
     }
     starting = true // the Start button is a <div>, which ignores `disabled`, so repeat clicks are blocked here
+    sb.classList.add('is-waiting') // and CSS stops its hover halo and press effect until the game ends
     pb.style.visibility = 'hidden'
     mb.style.visibility = 'hidden'
     score = 0
@@ -247,11 +306,12 @@ async function suttonButton(){
     setTimeout(()=>{
         starting = false
         gameSequence()
-    }, 2000)
+    }, LEAD_IN)
 }
 
 async function gameSequence(){
     state = 'game-sequence'
+    wrapper.classList.remove('your-turn') // pads show no hover halo while Sutton plays the pattern
     let rand = Math.floor(Math.random() * grid[gameplayDifficulty])
     gameSeq.push(pads[rand])
     sb.innerHTML = '<span>Sutton<br>Says<span class="hang">!</span></span>'
@@ -263,15 +323,16 @@ async function gameSequence(){
     playerSeq = []
     sb.innerText = 'Your\nTurn'
     state = 'input-phase'
+    wrapper.classList.add('your-turn') // pads can be pressed now: CSS gives them a hover halo
 }
 
 function suttonShow(p){
     return new Promise(resolve => {
         p.classList.add("bright") //pad immediately flashes white
-        setTimeout(() => { //after 0.75sec the pad resets
+        setTimeout(() => { //the pad resets
             p.classList.remove("bright") //STRETCH - increase the luminosity of the pressed pad instead
-            setTimeout(() => {resolve('pad shown')},500) //after 0.5sec promise is returned
-        }, 750)
+            setTimeout(() => {resolve('pad shown')}, PAD_GAP) //after the dark pause, promise is returned
+        }, PAD_LIT)
     })
 }
 
@@ -307,6 +368,7 @@ async function padIn(p){
 
 function gameOver(p, pExpected){
     state = 'game-over'
+    wrapper.classList.remove('your-turn')
     sb.innerText = 'Play\nAgain'
     p.innerText = `game over!` 
     if(score > hs){
@@ -320,13 +382,20 @@ function gameOver(p, pExpected){
         mb.style.visibility = 'visible'
 
         shuffleFruit() // new fruit for the next game
+        if(autoGrid){ gameplayDifficulty = fullestGrid() } // the phone may have been turned mid-game
         genGrid()
         state = 'play-again'
+        sb.classList.remove('is-waiting') // "Play again" can be pressed
     }, 2500)
 }
 
+// A score reads as a label over a number; the two are separate elements so CSS can size each
+function showScore(id, label, n){
+    document.getElementById(id).innerHTML = '<span class="info-label">' + label + '</span><span class="info-number">' + n + '</span>'
+}
+
 function setStreak(s){
-    document.getElementById('streak').innerText = `Streak\n${s}`
+    showScore('streak', 'Streak', s)
 }
 
 // Show the top bar and pads only once the fonts and every pad photo have loaded, so the first
@@ -344,5 +413,9 @@ function revealWhenReady(){
 
 function setHighScore(s){
     hs = s
-    document.getElementById('highScore').innerText = `High Score\n${s}`
+    showScore('highScore', 'High Score', s)
 }
+// Both scores start at 0. They stay hidden until the first game, except on a sideways phone,
+// where the layout shows them from the start.
+setStreak(0)
+setHighScore(0)
