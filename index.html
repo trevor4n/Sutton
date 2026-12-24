@@ -12,7 +12,6 @@
 <body>
     <div class="wrap noselect">
         <div class="controls">
-            <!-- On desktop, script.js adds the monogram here, before the +/- buttons -->
             <div class="difficulty">
                 <div id="plus" role="button" aria-label="More pads"></div>
                 <div id="minus" role="button" aria-label="Fewer pads"></div>
@@ -30,16 +29,22 @@
     </div>
 
     <!-- <div class="wrapped noselect" style="visibility: hidden;">     -->
-    <div class="wrapped noselect">    
+    <div class="wrapped noselect">
         <button class='instructions'>How to play</button>
-        <div class='credits'>
-            <!-- Always on screen: the way from the game to the portfolio -->
-            <p class='made-by'>Made by <a href="https://trevorforen.dev/?utm_source=sutton&utm_medium=referral" target="_blank" rel="noopener">Trevor Foren</a></p>
-            <p class='credit'>
-                Photo by <a id="attribution" href="" style="color:black" target="_blank"></a> on 
-                <a href="https://unsplash.com/?utm_source=sutton&utm_medium=referral" style="color:black "target="_blank">Unsplash</a>
-            </p>
-        </div>
+        <p class='credit'>
+            Photo by <a id="attribution" href="" target="_blank"></a> on
+            <a href="https://unsplash.com/?utm_source=sutton&utm_medium=referral" target="_blank">Unsplash</a>
+        </p>
+        <!-- Always on screen: the way from the game to the portfolio. The picture is a still of the
+             monogram; on desktop, script.js swaps it for the live one. -->
+        <p class='made-by'>
+            <a href="https://trevorforen.dev/?utm_source=sutton&utm_medium=referral" target="_blank" rel="noopener">
+                <span class='made-by-text'><span class='made-by-label'>Made by</span><span class='made-by-name'>Trevor Foren</span></span>
+                <img class='made-by-mark' alt="" width="156" height="88"
+                     src="trevs-monogram/assets/logo3d-still-88.webp"
+                     srcset="trevs-monogram/assets/logo3d-still-88.webp 1x, trevs-monogram/assets/logo3d-still-132.webp 2x">
+            </a>
+        </p>
     </div>
 
     
