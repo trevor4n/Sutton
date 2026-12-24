@@ -6,7 +6,7 @@
 
 
 ## &#x1F534; Introduction
-Sutton is the name of [the game!](https://main--trevor4n-sutton.netlify.app/) Users must think fast as they play a game of memory. Each round, a random **fruity** sequence is displayed to the player. Players must repeat the pattern using a fantastic input pad. Players can try their best to memorize longer and more challenging streaks!
+Sutton is the name of [the game!](https://trevor4n-sutton.netlify.app/) Users must think fast as they play a game of memory. Each round, a random **fruity** sequence is displayed to the player. Players must repeat the pattern using a fantastic input pad. Players can try their best to memorize longer and more challenging streaks!
 
 ## &#x1F534; Technologies used
  - HTML
@@ -14,7 +14,7 @@ Sutton is the name of [the game!](https://main--trevor4n-sutton.netlify.app/) Us
  - JavaScript
  - Fetch API
  - **[Unsplash API](https://unsplash.com/?utm_source=sutton&utm_medium=referral)**
- - **[Netlify (Hosted)](https://main--trevor4n-sutton.netlify.app/)**
+ - **[Netlify (Hosted)](https://trevor4n-sutton.netlify.app/)**
 
 ## &#x1F534; Installation Instructions
   1. Clone this repo
@@ -74,7 +74,7 @@ The biggest hurdle I overcame this project was ensuring there would be no animat
 |5/14| Finalize MVP  | complete
 |5/14| Clean up stretch features | complete
 |5/14| Submit project as an issue to the cohort gallery | complete
-|5/14| Prepare for [demo](https://main--trevor4n-sutton.netlify.app/) | complete
+|5/14| Prepare for [demo](https://trevor4n-sutton.netlify.app/) | complete
 |5/15| Presentation | complete
 
 ### [Link to project proposal](https://git.generalassemb.ly/flex-323/project-1/issues/15)
