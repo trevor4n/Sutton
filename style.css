@@ -526,15 +526,25 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
         border-top: 2px solid black;
         padding-top: 4vmin;
     }
+    /* "How to play" sits on the same center line as Start and + / -, and the photo credit on the
+       same line as the scores, both the board's padding (4vmin) up from the bottom edge */
     .instructions{
         grid-area: difficulty;
-        place-self: end start;
-        margin: 0 0 2vh 2vh;
+        place-self: end center;
+        margin: 0 0 4vmin;
     }
     .wrapped .credit{
         grid-area: scores;
-        place-self: end end;
-        margin: 0 2vh 2vh 1vh;
+        place-self: end center;
+        margin: 0 2vmin 4vmin;
+        text-align: center;
         -webkit-line-clamp: 4; /* the side is narrower than the footer, so long names get more lines */
+    }
+    /* The shortest screens (a small phone with its browser bars showing): smaller credit text, so
+       four lines of it still clear the high score */
+    @media (max-height: 280px){
+        .wrapped .credit{
+            font-size: 0.7rem;
+        }
     }
 }
