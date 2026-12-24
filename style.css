@@ -71,6 +71,10 @@ body{
        adds .ready), so nothing shows half-loaded or jumps around */
     opacity: 0;
     transition: opacity 0.35s;
+    /* It is a game, not a document: a double-click or a drag must not highlight its text */
+    -webkit-user-select: none;
+            user-select: none;
+    -webkit-touch-callout: none; /* iOS Safari: no long-press menu */
 }
 body.ready{
     opacity: 1;
@@ -133,8 +137,7 @@ body.ready{
     border-radius: 50%;
 
     /* Center text in circle */
-    width: 16vmin;
-    height: 16vmin;
+    --size: 16vmin;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -142,21 +145,33 @@ body.ready{
     padding-top: 0.08em;
     cursor: pointer;
 }
+/* The round buttons. Each is --size across (set per layout). The white ring that shows on hover
+   is the button's own border, clear until then, so the area that takes a click is exactly what is
+   drawn, ring included. The negative margin keeps the ring out of the layout.
+   A press never shrinks the button: when it did, a press near the rim left the pointer outside
+   the button by the time it was released, and the click was lost. */
 #suttonButton, #plus, #minus{
-    transition: transform 0.12s, box-shadow 0.12s;
+    --ring: 3px;
+    width: calc(var(--size) + 2 * var(--ring));
+    height: calc(var(--size) + 2 * var(--ring));
+    margin: calc(-1 * var(--ring));
+    border: var(--ring) solid transparent;
+    background-clip: padding-box;
+    transition: transform 0.12s, border-color 0.12s;
 }
 /* Hover only on devices with a real pointer, so a tap on a phone doesn't leave it stuck on */
 @media (hover: hover){
     #suttonButton:not(.is-waiting):hover, #plus:hover, #minus:hover{
         transform: scale(1.06);
-        box-shadow: 0 0 0 3px rgba(255,255,255,0.6);
+        border-color: rgba(255,255,255,0.6);
     }
     .instructions:hover{
         text-decoration-thickness: 2px;
     }
 }
+/* While pressed, the ring turns solid */
 #suttonButton:not(.is-waiting):active, #plus:active, #minus:active{
-    transform: scale(0.95);
+    border-color: white;
 }
 /* During a game Start only shows whose turn it is (script.js adds .is-waiting), so it stops
    reacting to the pointer until it can be pressed again */
@@ -174,8 +189,7 @@ body.ready{
     background-color: black;
     color: white;
     border-radius: 50%;
-    width: 8vmin;
-    height: 8vmin;
+    --size: 8vmin;
     position: relative;
     cursor: pointer;
 }
@@ -338,8 +352,7 @@ trevs-monogram{
 /* Upright phones: larger + and - for thumbs, and larger scores, which have a column each */
 @media screen and (max-width: 800px){
     #plus, #minus{
-        width: 11vmin;
-        height: 11vmin;
+        --size: 11vmin;
     }
     .difficulty{
         gap: 3vmin;
@@ -370,7 +383,19 @@ trevs-monogram{
         --edge: 4vmin;     /* space between the board and the screen's edges */
         --gap: 4vmin;      /* space between pads */
         --pad-max: 24vmin; /* a pad's size when nothing limits it */
-        grid-template-columns: minmax(var(--side), 1fr) auto minmax(var(--side), 1fr);
+        /* The middle column is always as wide as the widest board, the one with four columns of
+           pads, whichever grid is showing. So + and - never move when they change the number of
+           pads: a board with fewer columns is centered in the same space. */
+        --pad-wide: min(var(--pad-max),
+            (100vh - 2 * var(--edge) - var(--gap)) / 2,
+            (100vw - 2 * var(--side) - 2 * var(--edge) - 3 * var(--gap)) / 4);
+        --pad-wide: min(var(--pad-max),
+            (100dvh - 2 * var(--edge) - var(--gap)) / 2,
+            (100vw - 2 * var(--side) - 2 * var(--edge) - 3 * var(--gap)) / 4);
+        grid-template-columns:
+            minmax(0, 1fr)
+            calc(4 * var(--pad-wide) + 3 * var(--gap) + 2 * var(--edge))
+            minmax(0, 1fr);
         /* Start and + / - are kept together, level with the middle of the board, by the two equal
            rows above and below them */
         grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
@@ -386,20 +411,18 @@ trevs-monogram{
         margin: 0 0 1.5vmin;
     }
     #suttonButton{
-        width: 20vmin;
-        height: 20vmin;
+        --size: 20vmin;
         font-size: 6.2vmin;
     }
     #plus, #minus{
-        width: 9.5vmin;
-        height: 9.5vmin;
+        --size: 9.5vmin;
     }
     .difficulty{
         gap: 2.5vmin;
         margin-top: 3vmin;
     }
     .wrapper{
-        width: auto;
+        width: 100%;
         height: 100vh;
         height: 100dvh;
         padding: var(--edge);
@@ -477,13 +500,11 @@ trevs-monogram{
         margin: calc(var(--edge) - 1vmin) 0 0;
     }
     #suttonButton{
-        width: 26vmin;
-        height: 26vmin;
+        --size: 26vmin;
         font-size: 8vmin;
     }
     #plus, #minus{
-        width: 13vmin;
-        height: 13vmin;
+        --size: 13vmin;
     }
     .difficulty{
         gap: 4vmin;
