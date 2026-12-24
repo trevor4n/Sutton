@@ -121,6 +121,12 @@ mb.addEventListener('click', () => {
     }
 })
 
+// Tell analytics.js about a moment in the game. Does nothing when measurement is off
+// (no measurement ID, or not the live address), because analytics.js then defines no trackGame.
+function track(moment, details){
+    if(window.trackGame){ window.trackGame(moment, details) }
+}
+
 function grabSomeFruit(){
     console.log('🥝 grabbing some fruit! 🍍')
     fetch('/.netlify/functions/token-hider?collectionId=' + 9660118)
@@ -289,6 +295,7 @@ async function suttonButton(){
         return
     }
     starting = true // the Start button is a <div>, which ignores `disabled`, so repeat clicks are blocked here
+    track('game_start', { pads: grid[gameplayDifficulty] })
     sb.classList.add('is-waiting') // and CSS stops its hover halo and press effect until the game ends
     pb.style.visibility = 'hidden'
     mb.style.visibility = 'hidden'
@@ -353,6 +360,7 @@ async function padIn(p){
                         //console.log('Player sequence match')
                         score = l
                         setStreak(score)
+                        track('round_won', { streak: score, pads: grid[gameplayDifficulty] })
                         gameSequence()
                     }
                 }else{
@@ -368,6 +376,7 @@ async function padIn(p){
 
 function gameOver(p, pExpected){
     state = 'game-over'
+    track('game_over', { streak: score, pads: grid[gameplayDifficulty] })
     wrapper.classList.remove('your-turn')
     sb.innerText = 'Play\nAgain'
     p.innerText = `game over!` 
