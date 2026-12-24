@@ -38,7 +38,8 @@ body{
     box-sizing: border-box; 
 }
 .wrap{
-    /* Three zones: +/- on the left, Start in the exact center, streak and high score on the right */
+    /* Three zones: the monogram and +/- on the left, Start in the exact center, streak and high
+       score on the right. Wide screens move +/- to the right of Start (see the wide layout below). */
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     justify-items: center;
@@ -54,10 +55,35 @@ body{
     align-items: center;
     width: 100%;
 }
-/* The monogram (desktop only, added by script.js). Its 3D canvas overhangs this box a little. */
+/* The monogram (desktop only, added by script.js). Its 3D canvas overhangs this box a little.
+   Sized to fit a pad exactly: at 7.87vmin tall it is 13.9vmin wide, and its corner-to-corner
+   length is the pad's 16vmin, so its four corners would just touch the pad's circle. */
 trevs-monogram{
-    height: 9vmin;
+    height: 7.87vmin;
     cursor: pointer;
+}
+/* + and - sit side by side (plus first), with a gap wide enough that the hover halo of one
+   never reaches the other */
+.difficulty{
+    display: flex;
+    gap: 2vmin;
+}
+/* Wide layout: the monogram and +/- flank Start in two equal columns, so they balance each other
+   and Start stays in the exact center. Streak and high score take the far right. Needs a window
+   at least 1.6 times wider than tall; anything squarer keeps the three zones above. */
+@media screen and (min-width: 801px) and (min-aspect-ratio: 8/5){
+    .wrap{
+        grid-template-columns: minmax(0, 1fr) 24vmin auto 24vmin minmax(0, 1fr);
+        grid-template-areas: ". brand start difficulty scores";
+    }
+    .controls{
+        display: contents; /* its children become items of .wrap's grid */
+    }
+    /* Both sit the same distance from Start, whatever their own widths */
+    trevs-monogram{ grid-area: brand; justify-self: end; margin-right: 3vmin; }
+    .difficulty{ grid-area: difficulty; justify-self: start; margin-left: 3vmin; }
+    #suttonButton{ grid-area: start; }
+    .scores{ grid-area: scores; }
 }
 @media screen and (max-width: 800px){
     trevs-monogram{
@@ -78,12 +104,13 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     justify-content: space-evenly;
     width: 100%;
 }
-@media screen and (max-width: 800px){
+@media screen and (max-aspect-ratio: 1/1){
     .scores{
-        /* Stacked on phones, mirroring the stacked +/- on the left, so Start stays centered */
+        /* Stacked on upright screens, where two side by side don't fit beside Start.
+           Upright phones use their own layout instead (see "Upright phones" below). */
         flex-direction: column;
         align-items: center;
-        gap: 0.5em;
+        gap: 1.5vmin;
     }
 }
 .info{
@@ -91,8 +118,21 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     width: 22vmin; /* fixed, so showing the streak and high score doesn't re-space the top bar */
     font: 400 4vmin 'Roboto', sans-serif;
     display: flex;
+    flex-direction: column; /* the label on one line, the number under it */
     justify-content: center;
     align-items: center;
+}
+/* A score is a small label in spaced capitals over a large number in the Start button's typeface.
+   Each layout sets its own sizes; these are for desktop and tablet. */
+.info-label{
+    font-size: max(2.2vmin, 0.7rem);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    margin-right: -0.16em; /* the spacing after the last letter would push the label off-center */
+    white-space: nowrap;
+}
+.info-number{
+    font: 400 8vmin/1 'Bebas Neue', sans-serif;
 }
 #suttonButton{
     background-color: black;
@@ -117,7 +157,7 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 }
 /* Hover only on devices with a real pointer, so a tap on a phone doesn't leave it stuck on */
 @media (hover: hover){
-    #suttonButton:hover, #plus:hover, #minus:hover{
+    #suttonButton:not(.is-waiting):hover, #plus:hover, #minus:hover{
         transform: scale(1.06);
         box-shadow: 0 0 0 3px rgba(255,255,255,0.6);
     }
@@ -125,8 +165,13 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
         background-color: rgba(255,255,255,0.25);
     }
 }
-#suttonButton:active, #plus:active, #minus:active{
+#suttonButton:not(.is-waiting):active, #plus:active, #minus:active{
     transform: scale(0.95);
+}
+/* During a game Start only shows whose turn it is (script.js adds .is-waiting), so it stops
+   reacting to the pointer until it can be pressed again */
+#suttonButton.is-waiting{
+    cursor: default;
 }
 #plus, #minus{
     visibility: hidden;
@@ -153,6 +198,16 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 #plus::after{
     transform: translate(-50%, -50%) rotate(90deg);
 }
+@media screen and (max-width: 800px){
+    /* Bigger targets for thumbs: side by side there is room for it */
+    #plus, #minus{
+        width: 11vmin;
+        height: 11vmin;
+    }
+    .difficulty{
+        gap: 3vmin;
+    }
+}
 .wrapper{
     display: grid;
     grid-template-columns: repeat(var(--grid-cols), 1fr);
@@ -161,6 +216,38 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     border-radius: 2vh;
     height: 72vh;
     height: 72dvh;
+}
+/* Upright phones: streak on the left of Start, high score on the right, + and - under Start.
+   The top bar is a little taller here to hold the second row; the pads have height to spare. */
+@media screen and (max-width: 800px) and (max-aspect-ratio: 3/4){
+    .wrap{
+        grid-template-areas:
+            "streak start high"
+            ".      difficulty .";
+        row-gap: 2.5vmin;
+        align-content: center;
+        height: 24vh;
+        height: 24dvh;
+    }
+    .wrapper{
+        height: 68vh;
+        height: 68dvh;
+    }
+    .controls, .scores{
+        display: contents; /* their children become items of .wrap's grid */
+    }
+    #streak{ grid-area: streak; }
+    #highScore{ grid-area: high; }
+    /* Each score has the whole column beside Start, so its label and number can be larger */
+    .info{ width: 100%; }
+    .info-label{
+        font-size: max(3.2vmin, 0.7rem);
+        letter-spacing: 0.12em;
+        margin-right: -0.12em;
+    }
+    .info-number{ font-size: 11vmin; }
+    #suttonButton{ grid-area: start; }
+    .difficulty{ grid-area: difficulty; }
 }
 .wrapped{
     /* justify-content: space-evenly; */
@@ -184,8 +271,10 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     display: flex;
     align-items: center;
     overflow: hidden;
-    width: 16vmin;
-    height: 16vmin;
+    /* 16vmin across, but never taller than its grid cell: after a phone is turned sideways with
+       16 pads showing, the rows are shorter than a pad, and pads would otherwise overlap */
+    height: min(16vmin, 100%);
+    aspect-ratio: 1 / 1;
     color: white;
     text-shadow: 2px 2px 4px black;
     border-style: solid;
@@ -198,6 +287,24 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 .bright{
     border-color: white;
     box-shadow: 0 0 100px white;
+}
+/* While it is the player's turn (script.js adds .your-turn to the play area), a pad under the
+   pointer gets the same halo as Start and + / -. Not while Sutton shows the pattern or between
+   games, when pads can't be pressed. A lit pad keeps its own glow instead of the ring. */
+@media (hover: hover){
+    .your-turn .grid-item{
+        cursor: pointer;
+        transition: transform 0.12s;
+    }
+    .your-turn .grid-item:not(.bright){
+        transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .your-turn .grid-item:hover{
+        transform: scale(1.06);
+    }
+    .your-turn .grid-item:not(.bright):hover{
+        box-shadow: 0 0 0 3px rgba(255,255,255,0.6);
+    }
 }
 .noselect { /* https://stackoverflow.com/a/9314458/3911210 */
     -webkit-touch-callout: none; /* iOS Safari: no long-press menu on pads */
@@ -353,4 +460,131 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 }/* "SAYS!" is centered on "SAYS": the thin "!" hangs past the edge instead of pulling the word left */
 #suttonButton .hang{
     margin-right: -0.21em;
+}
+
+/* A phone held sideways: the pads form one board in the middle that uses the full height of the
+   screen. Start and + / - sit to its left, streak and high score to its right, "How to play" and
+   the photo credit in the bottom corners. For screens at most 500px tall and at least 1.75 times
+   wider than tall; a squarer window has no room at the sides and keeps the layouts above.
+   Kept last in this file so it overrides them. script.js uses the same test (shortAndWide). */
+@media screen and (max-height: 500px) and (min-aspect-ratio: 7/4){
+    body{
+        display: grid;
+        /* each side keeps at least 36vmin, enough for + and - side by side */
+        grid-template-columns: minmax(36vmin, 1fr) auto minmax(36vmin, 1fr);
+        /* Start is taller than + and -, so the line where they meet sits 7vmin below the middle;
+           that puts the pair of them, taken together, level with the middle of the board */
+        grid-template-rows: calc(50% + 7vmin) 1fr;
+        grid-template-areas:
+            "start      board scores"
+            "difficulty board scores";
+        /* .wrap and .wrapped have no box here (display: contents), so the load fade moves to the body */
+        opacity: 0;
+        transition: opacity 0.35s;
+    }
+    body.ready{
+        opacity: 1;
+    }
+    .wrap, .controls, .wrapped{
+        display: contents; /* their children become items of the body's grid */
+    }
+    trevs-monogram{
+        display: none;
+    }
+    /* Start and + / - meet at the middle of the screen's height */
+    #suttonButton{
+        grid-area: start;
+        place-self: end center;
+        margin-bottom: 3vmin;
+        width: 26vmin;
+        height: 26vmin;
+        font-size: 8vmin;
+    }
+    .difficulty{
+        grid-area: difficulty;
+        place-self: start center;
+        margin: 2vmin 0 0;
+        gap: 4vmin;
+    }
+    #plus, #minus{
+        width: 13vmin;
+        height: 13vmin;
+    }
+    .wrapper{
+        grid-area: board;
+        height: 100vh;
+        height: 100dvh;
+        padding: 4vmin;
+        gap: 4vmin;
+        place-content: center;
+        grid-template-columns: repeat(var(--grid-cols), auto);
+        grid-template-rows: repeat(var(--grid-rows), auto);
+        /* A pad is 26vmin across, or smaller when that many rows or columns would not fit:
+           the height left after the padding and gaps, and the width left after both sides */
+        --pad: min(26vmin,
+            (100vh - 8vmin - (var(--grid-rows) - 1) * 4vmin) / var(--grid-rows),
+            (100vw - 80vmin - (var(--grid-cols) - 1) * 4vmin) / var(--grid-cols));
+        --pad: min(26vmin,
+            (100dvh - 8vmin - (var(--grid-rows) - 1) * 4vmin) / var(--grid-rows),
+            (100vw - 80vmin - (var(--grid-cols) - 1) * 4vmin) / var(--grid-cols));
+    }
+    .grid-item{
+        height: var(--pad);
+        /* pads are close together here: a lit pad's glow shows in the gaps, behind its neighbours */
+        position: relative;
+        z-index: 1;
+    }
+    .bright{
+        z-index: 0;
+    }
+    .modal-bg{
+        z-index: 2; /* "How to play" opens above the layered pads */
+    }
+    /* Streak and high score at their largest, one over the other with a rule between, and shown
+       from the start so the right side is never empty */
+    .scores{
+        grid-area: scores;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        align-self: center;
+        gap: 4vmin;
+        width: auto;
+    }
+    .info{
+        visibility: visible;
+        width: auto;
+        min-width: 26vmin;
+    }
+    .info-label{
+        font-size: max(3.4vmin, 0.7rem);
+    }
+    .info-number{
+        font-size: 15vmin;
+    }
+    #highScore{
+        border-top: 2px solid black;
+        padding-top: 4vmin;
+    }
+    /* "How to play" sits on the same center line as Start and + / -, and the photo credit on the
+       same line as the scores, both the board's padding (4vmin) up from the bottom edge */
+    .instructions{
+        grid-area: difficulty;
+        place-self: end center;
+        margin: 0 0 4vmin;
+    }
+    .wrapped .credit{
+        grid-area: scores;
+        place-self: end center;
+        margin: 0 2vmin 4vmin;
+        text-align: center;
+        -webkit-line-clamp: 4; /* the side is narrower than the footer, so long names get more lines */
+    }
+    /* The shortest screens (a small phone with its browser bars showing): smaller credit text, so
+       four lines of it still clear the high score */
+    @media (max-height: 280px){
+        .wrapped .credit{
+            font-size: 0.7rem;
+        }
+    }
 }
