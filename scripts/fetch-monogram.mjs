@@ -1,6 +1,8 @@
-// Downloads the pinned trevs-monogram release (the 3D monogram shown in the top bar on
-// desktop) from the private trevor4n/trevs-monogram repo into ./trevs-monogram/, which is
-// gitignored and published with the rest of the site at /trevs-monogram/.
+// Downloads the pinned trevs-monogram release (the 3D monogram, its still pictures and the
+// browser tab icons) from the private trevor4n/trevs-monogram repo:
+//   ./trevs-monogram/                                      published at /trevs-monogram/
+//   ./favicon.ico, favicon-16x16.png, favicon-32x32.png    the tab icon, at the site root
+// All of these are gitignored.
 //
 // Netlify runs this as the build command (netlify.toml). The version and checksum are pinned
 // in package.json ("trevsMonogram"). Needs a GitHub token that can read that repo:
@@ -10,7 +12,7 @@
 // works: the monogram simply doesn't appear (see script.js).
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -19,10 +21,11 @@ const ASSET = 'trevs-monogram-dist.tar.gz'
 const { version, sha256 } = JSON.parse(readFileSync('package.json', 'utf8')).trevsMonogram
 const dest = 'trevs-monogram'
 const marker = join(dest, '.version')
+const ICONS = ['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png']
 
 const fail = (msg) => { console.error(`\nfetch-monogram: ${msg}\n`); process.exit(1) }
 
-if (existsSync(marker) && readFileSync(marker, 'utf8') === `${version} ${sha256}`) {
+if (existsSync(marker) && readFileSync(marker, 'utf8') === `${version} ${sha256}` && ICONS.every((f) => existsSync(f))) {
   console.log(`fetch-monogram: trevs-monogram ${version} already in place`)
   process.exit(0)
 }
@@ -55,6 +58,7 @@ rmSync(dest, { recursive: true, force: true })
 mkdirSync(dest, { recursive: true })
 try { execFileSync('tar', ['-xzf', tarball, '-C', dest]) } finally { rmSync(tarball, { force: true }) }
 
-rmSync(join(dest, 'icons'), { recursive: true, force: true }) // the tab icon isn't used here
+for (const f of ICONS) cpSync(join(dest, 'icons', f), f)
+rmSync(join(dest, 'icons'), { recursive: true, force: true }) // served from the site root only
 writeFileSync(marker, `${version} ${sha256}`)
 console.log(`fetch-monogram: trevs-monogram ${version} downloaded and verified`)

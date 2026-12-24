@@ -7,12 +7,17 @@
     <link rel="preload" href="fonts/bebas-neue-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/roboto-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <!-- The tab icon is the monogram, from the trevs-monogram release (scripts/fetch-monogram.mjs).
+         ?v= changes whenever the icon does: browsers keep tab icons in their own cache, which a
+         reload does not clear. -->
+    <link rel="icon" href="/favicon.ico?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3">
     <title>Sutton</title>
 </head>
 <body>
     <div class="wrap noselect">
         <div class="controls">
-            <!-- On desktop, script.js adds the monogram here, before the +/- buttons -->
             <div class="difficulty">
                 <div id="plus" role="button" aria-label="More pads"></div>
                 <div id="minus" role="button" aria-label="Fewer pads"></div>
@@ -30,11 +35,21 @@
     </div>
 
     <!-- <div class="wrapped noselect" style="visibility: hidden;">     -->
-    <div class="wrapped noselect">    
+    <div class="wrapped noselect">
         <button class='instructions'>How to play</button>
         <p class='credit'>
-            Photo by <a id="attribution" href="" style="color:black" target="_blank"></a> on 
-            <a href="https://unsplash.com/?utm_source=sutton&utm_medium=referral" style="color:black "target="_blank">Unsplash</a>
+            Photo by <a id="attribution" href="" target="_blank"></a> on
+            <a href="https://unsplash.com/?utm_source=sutton&utm_medium=referral" target="_blank">Unsplash</a>
+        </p>
+        <!-- Always on screen: the way from the game to the portfolio. The picture is a still of the
+             monogram; on desktop, script.js swaps it for the live one. -->
+        <p class='made-by'>
+            <a href="https://trevorforen.dev/?utm_source=sutton&utm_medium=referral" target="_blank" rel="noopener">
+                <span class='made-by-text'><span class='made-by-label'>Made by</span><span class='made-by-name'>Trevor Foren</span></span>
+                <img class='made-by-mark' alt="" width="156" height="88"
+                     src="trevs-monogram/assets/logo3d-still-88.webp"
+                     srcset="trevs-monogram/assets/logo3d-still-88.webp 1x, trevs-monogram/assets/logo3d-still-132.webp 2x">
+            </a>
         </p>
     </div>
 

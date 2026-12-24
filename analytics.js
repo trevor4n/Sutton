@@ -13,12 +13,14 @@
 const GA_ID = 'G-79QX6PX4S8'; // the "Sutton" property's measurement ID. Empty turns measurement off.
 const LIVE_HOST = 'trevor4n-sutton.netlify.app';
 
-// Which of the four layouts the stylesheet is showing. The same tests as style.css.
+// Which arrangement the stylesheet is showing. The same tests as style.css: landscape screens
+// (at least 4:3) get the board, and a short, very wide one is a phone held sideways. The names
+// are the ones the reports have used since the start, so the figures stay comparable.
 function layoutShown(){
     if(window.matchMedia('(max-height: 500px) and (min-aspect-ratio: 7/4)').matches){ return 'sideways phone' }
-    if(window.matchMedia('(max-width: 800px) and (max-aspect-ratio: 3/4)').matches){ return 'upright phone' }
-    if(window.matchMedia('(min-width: 801px) and (min-aspect-ratio: 8/5)').matches){ return 'wide desktop' }
-    return 'standard' // tablets and squarer windows
+    if(window.matchMedia('(min-aspect-ratio: 4/3)').matches){ return 'wide desktop' } // the board, on desktop or a tablet on its side
+    if(window.matchMedia('(max-width: 800px)').matches){ return 'upright phone' }
+    return 'standard' // upright tablets and squarer windows
 }
 
 function startAnalytics(id, testing){
