@@ -161,15 +161,21 @@ function grabSomeFruit(){
 }
 grabSomeFruit()
 
-// The monogram, desktop only: phones have no room for it and never download it.
-// It comes from the trevs-monogram release that the deploy downloads into /trevs-monogram/
-// (see scripts/fetch-monogram.mjs). If those files are missing, as when opening
-// index.html straight from the repo, the import fails and the game carries on without it.
+// The monogram, in the bottom right corner after "Made by Trevor Foren". Phones show a small
+// still picture of it (in index.html). Desktop swaps that for the live 3D one, which phones never
+// download. It comes from the trevs-monogram release that the deploy downloads into
+// /trevs-monogram/ (see scripts/fetch-monogram.mjs). If those files are missing, as when opening
+// index.html straight from the repo, the picture is removed and the game carries on without it.
+let madeBy = document.querySelector('.made-by')
+let mark = document.querySelector('.made-by-mark')
+function dropMark(){ mark.remove() }
+if(mark.complete && mark.naturalWidth === 0){ dropMark() } else { mark.addEventListener('error', dropMark) }
 if(window.matchMedia('(min-width: 801px)').matches){
     import('./trevs-monogram/trevs-monogram.js').then(() => {
         let monogram = document.createElement('trevs-monogram')
         monogram.setAttribute('wait-for', 'body.ready') // build the 3D model only once the game is on screen
-        document.querySelector('.controls').prepend(monogram)
+        madeBy.append(monogram)
+        madeBy.classList.add('has-monogram') // CSS hides the still picture
     }).catch(() => { console.log('monogram not available') })
 }
 
@@ -184,36 +190,38 @@ function shuffleFruit(){
     }
 }
 
-// A phone held sideways: the screen is short and very wide. The same test as the sideways layout
-// in style.css, which sets the pads out as one board in the middle.
-const shortAndWide = window.matchMedia('(max-height: 500px) and (min-aspect-ratio: 7/4)')
+// Landscape screens show the pads as one board in the middle, with the controls at its sides.
+// The same test as the Board layout in style.css.
+const boardLayout = window.matchMedia('(min-aspect-ratio: 4/3)')
 
 // How many columns a grid of this many pads uses
 function colsFor(gs){
-    // Sideways on a phone the pads form a board as tall as the screen, so 8 pads sit in two rows
-    // of four instead of four rows of two
-    if(gs == 8 && shortAndWide.matches){ return 4 }
+    // On the board, 8 pads sit in two rows of four instead of four rows of two
+    if(gs == 8 && boardLayout.matches){ return 4 }
     if((gs % 4 == 0) && (gs >= 12)){ return 4 }
     if((gs % 3) == 0){ return 3 }
     return 2
 }
 
-// The grid the game opens with: the one with the most pads that still leaves clear space around
-// every pad, so the play area looks full but not crowded. Space is measured between neighbouring
-// pads, across and down, and must be at least 0.4 of a pad. That works out to 12 pads on a
-// landscape screen and 16 on an upright phone or tablet. + and - still reach every size.
+// The grid the game opens with. + and - still reach every size.
 function fullestGrid(){
-    // Sideways on a phone the board sizes its own pads (see style.css): 12 is the most that keep
-    // their full size, in three rows of four. 16 need a fourth row, which shrinks every pad.
-    if(shortAndWide.matches){ return grid.indexOf(12) }
+    // The board sizes its own pads (see style.css): 12 is the most that keep their full size, in
+    // three rows of four. 16 need a fourth row, which shrinks every pad.
+    if(boardLayout.matches){ return grid.indexOf(12) }
+    // Upright: the grid with the most pads that still leaves clear space around every pad, so
+    // the play area looks full but not crowded. Space is measured between neighbouring pads,
+    // across and down, and must be at least 0.4 of a pad. That is 16 on a phone or tablet.
     let pad = Math.min(window.innerWidth, window.innerHeight) * 0.16 // .grid-item is 16vmin wide
-    let gap = parseFloat(getComputedStyle(wrapper).rowGap) || 0
+    let box = getComputedStyle(wrapper)
+    let gap = parseFloat(box.rowGap) || 0
+    let width = wrapper.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight)
+    let height = wrapper.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom)
     let best = 0
     grid.forEach((gs, i) => {
         let c = colsFor(gs)
         let r = gs / c
-        let across = (wrapper.clientWidth + gap) / c - pad
-        let down = (wrapper.clientHeight + gap) / r - pad
+        let across = (width + gap) / c - pad
+        let down = (height + gap) / r - pad
         if(Math.min(across, down) >= pad * 0.4){ best = i }
     })
     return best
@@ -233,7 +241,7 @@ function onScreenTurned(){
     }
 }
 window.matchMedia('(orientation: portrait)').addEventListener('change', onScreenTurned)
-shortAndWide.addEventListener('change', onScreenTurned)
+boardLayout.addEventListener('change', onScreenTurned)
 
 // Columns and rows for this many pads, handed to the CSS grid (.wrapper)
 function setOutGrid(gs){
@@ -424,7 +432,7 @@ function setHighScore(s){
     hs = s
     showScore('highScore', 'High Score', s)
 }
-// Both scores start at 0. They stay hidden until the first game, except on a sideways phone,
-// where the layout shows them from the start.
+// Both scores start at 0. They stay hidden until the first game, except on the board layout,
+// which shows them from the start.
 setStreak(0)
 setHighScore(0)
