@@ -110,7 +110,7 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
            Upright phones use their own layout instead (see "Upright phones" below). */
         flex-direction: column;
         align-items: center;
-        gap: 0.5em;
+        gap: 1.5vmin;
     }
 }
 .info{
@@ -121,6 +121,18 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     flex-direction: column; /* the label on one line, the number under it */
     justify-content: center;
     align-items: center;
+}
+/* A score is a small label in spaced capitals over a large number in the Start button's typeface.
+   Each layout sets its own sizes; these are for desktop and tablet. */
+.info-label{
+    font-size: max(2.2vmin, 0.7rem);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    margin-right: -0.16em; /* the spacing after the last letter would push the label off-center */
+    white-space: nowrap;
+}
+.info-number{
+    font: 400 8vmin/1 'Bebas Neue', sans-serif;
 }
 #suttonButton{
     background-color: black;
@@ -226,6 +238,14 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     }
     #streak{ grid-area: streak; }
     #highScore{ grid-area: high; }
+    /* Each score has the whole column beside Start, so its label and number can be larger */
+    .info{ width: 100%; }
+    .info-label{
+        font-size: max(3.2vmin, 0.7rem);
+        letter-spacing: 0.12em;
+        margin-right: -0.12em;
+    }
+    .info-number{ font-size: 11vmin; }
     #suttonButton{ grid-area: start; }
     .difficulty{ grid-area: difficulty; }
 }
@@ -520,8 +540,8 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     .modal-bg{
         z-index: 2; /* "How to play" opens above the layered pads */
     }
-    /* Streak and high score: a small label over a large number, shown from the start so the
-       right side is never empty */
+    /* Streak and high score at their largest, one over the other with a rule between, and shown
+       from the start so the right side is never empty */
     .scores{
         grid-area: scores;
         flex-direction: column;
@@ -537,13 +557,10 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
         min-width: 26vmin;
     }
     .info-label{
-        font-size: 3.4vmin;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        margin-right: -0.16em; /* the spacing after the last letter would push the label off-center */
+        font-size: max(3.4vmin, 0.7rem);
     }
     .info-number{
-        font: 400 15vmin/1 'Bebas Neue', sans-serif;
+        font-size: 15vmin;
     }
     #highScore{
         border-top: 2px solid black;
