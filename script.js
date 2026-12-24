@@ -13,7 +13,12 @@ let padCount = 0
 let score = 0
 let hs = 0
 let state = 'gathering'
-let starting = false // true during the 2-second lead-in after Start is clicked
+let starting = false // true during the lead-in after Start is clicked
+
+// The pace of the game, in milliseconds
+const LEAD_IN = 800 // from pressing Start to the first pad lighting up (was 2000)
+const PAD_LIT = 600 // how long a pad stays lit (was 750)
+const PAD_GAP = 300 // the dark pause after a pad, before the next one lights (was 500)
 let pads = []
 let gameSeq = []
 let playerSeq =  []
@@ -301,7 +306,7 @@ async function suttonButton(){
     setTimeout(()=>{
         starting = false
         gameSequence()
-    }, 2000)
+    }, LEAD_IN)
 }
 
 async function gameSequence(){
@@ -324,10 +329,10 @@ async function gameSequence(){
 function suttonShow(p){
     return new Promise(resolve => {
         p.classList.add("bright") //pad immediately flashes white
-        setTimeout(() => { //after 0.75sec the pad resets
+        setTimeout(() => { //the pad resets
             p.classList.remove("bright") //STRETCH - increase the luminosity of the pressed pad instead
-            setTimeout(() => {resolve('pad shown')},500) //after 0.5sec promise is returned
-        }, 750)
+            setTimeout(() => {resolve('pad shown')}, PAD_GAP) //after the dark pause, promise is returned
+        }, PAD_LIT)
     })
 }
 
