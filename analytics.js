@@ -1,5 +1,5 @@
 // Visitor measurement with Google Analytics 4: how many people open the game, on what kind of
-// device, and which of the game's layouts they were shown.
+// device, which of the game's layouts they were shown, whether they played, and how far they got.
 //
 // It runs only on the live address, so local runs and deploy previews are not counted as
 // visitors. To check it anywhere else, add ?analytics=test to the address: the layout_shown
@@ -42,6 +42,30 @@ function startAnalytics(id, testing){
     // did not pass it on (checked against the Sutton property, December 2026)
     if(testing){ shown.debug_mode = true }
     window.gtag('event', 'layout_shown', shown);
+
+    // What the visitor did. script.js reports three moments through trackGame() below:
+    //   game_start  Start was pressed
+    //   new_best    a round was won and the streak beat this visitor's best so far. Their best is
+    //               also kept on the visitor as "high_score", so reports can show how many
+    //               visitors reached each score. A visitor with no high_score never won a round.
+    //   game_over   a game ended, with the streak it reached
+    // The best is remembered in this browser between visits, so a later, shorter game doesn't
+    // lower it.
+    let best = 0;
+    try { best = Number(window.localStorage.getItem('suttonBest')) || 0 } catch(e) { /* storage blocked */ }
+
+    window.trackGame = function(moment, details){
+        let sent = Object.assign({ layout: layoutShown() }, details);
+        if(testing){ sent.debug_mode = true }
+        if(moment === 'round_won'){
+            if(details.streak <= best){ return }
+            best = details.streak;
+            try { window.localStorage.setItem('suttonBest', String(best)) } catch(e) { /* storage blocked */ }
+            window.gtag('set', 'user_properties', { high_score: best });
+            moment = 'new_best';
+        }
+        window.gtag('event', moment, sent);
+    };
 }
 
 let analyticsTest = new URLSearchParams(window.location.search).get('analytics') === 'test';
