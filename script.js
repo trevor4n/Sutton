@@ -173,14 +173,15 @@ function shuffleFruit(){
     }
 }
 
-// A phone held sideways: the play area is short and very wide
-const shortAndWide = window.matchMedia('(orientation: landscape) and (max-height: 500px)')
+// A phone held sideways: the screen is short and very wide. The same test as the sideways layout
+// in style.css, which sets the pads out as one board in the middle.
+const shortAndWide = window.matchMedia('(max-height: 500px) and (min-aspect-ratio: 7/4)')
 
 // How many columns a grid of this many pads uses
 function colsFor(gs){
-    // Sideways on a phone, 12 pads sit in two rows of six. Three rows of four would leave the rows
-    // tight (about half a pad apart) and the columns far apart (over two pads).
-    if(gs == 12 && shortAndWide.matches){ return 6 }
+    // Sideways on a phone the pads form a board as tall as the screen, so 8 pads sit in two rows
+    // of four instead of four rows of two
+    if(gs == 8 && shortAndWide.matches){ return 4 }
     if((gs % 4 == 0) && (gs >= 12)){ return 4 }
     if((gs % 3) == 0){ return 3 }
     return 2
@@ -189,9 +190,11 @@ function colsFor(gs){
 // The grid the game opens with: the one with the most pads that still leaves clear space around
 // every pad, so the play area looks full but not crowded. Space is measured between neighbouring
 // pads, across and down, and must be at least 0.4 of a pad. That works out to 12 pads on a
-// landscape screen (two rows of six on a sideways phone) and 16 on an upright phone or tablet.
-// + and - still reach every size.
+// landscape screen and 16 on an upright phone or tablet. + and - still reach every size.
 function fullestGrid(){
+    // Sideways on a phone the board sizes its own pads (see style.css): 12 is the most that keep
+    // their full size, in three rows of four. 16 need a fourth row, which shrinks every pad.
+    if(shortAndWide.matches){ return grid.indexOf(12) }
     let pad = Math.min(window.innerWidth, window.innerHeight) * 0.16 // .grid-item is 16vmin wide
     let gap = parseFloat(getComputedStyle(wrapper).rowGap) || 0
     let best = 0
@@ -376,8 +379,13 @@ function gameOver(p, pExpected){
     }, 2500)
 }
 
+// A score reads as a label over a number; the two are separate elements so CSS can size each
+function showScore(id, label, n){
+    document.getElementById(id).innerHTML = '<span class="info-label">' + label + '</span><span class="info-number">' + n + '</span>'
+}
+
 function setStreak(s){
-    document.getElementById('streak').innerText = `Streak\n${s}`
+    showScore('streak', 'Streak', s)
 }
 
 // Show the top bar and pads only once the fonts and every pad photo have loaded, so the first
@@ -395,5 +403,9 @@ function revealWhenReady(){
 
 function setHighScore(s){
     hs = s
-    document.getElementById('highScore').innerText = `High Score\n${s}`
+    showScore('highScore', 'High Score', s)
 }
+// Both scores start at 0. They stay hidden until the first game, except on a sideways phone,
+// where the layout shows them from the start.
+setStreak(0)
+setHighScore(0)
