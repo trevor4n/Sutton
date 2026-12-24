@@ -284,6 +284,7 @@ async function suttonButton(){
         return
     }
     starting = true // the Start button is a <div>, which ignores `disabled`, so repeat clicks are blocked here
+    sb.classList.add('is-waiting') // and CSS stops its hover halo and press effect until the game ends
     pb.style.visibility = 'hidden'
     mb.style.visibility = 'hidden'
     score = 0
@@ -305,6 +306,7 @@ async function suttonButton(){
 
 async function gameSequence(){
     state = 'game-sequence'
+    wrapper.classList.remove('your-turn') // pads show no hover halo while Sutton plays the pattern
     let rand = Math.floor(Math.random() * grid[gameplayDifficulty])
     gameSeq.push(pads[rand])
     sb.innerHTML = '<span>Sutton<br>Says<span class="hang">!</span></span>'
@@ -316,6 +318,7 @@ async function gameSequence(){
     playerSeq = []
     sb.innerText = 'Your\nTurn'
     state = 'input-phase'
+    wrapper.classList.add('your-turn') // pads can be pressed now: CSS gives them a hover halo
 }
 
 function suttonShow(p){
@@ -360,6 +363,7 @@ async function padIn(p){
 
 function gameOver(p, pExpected){
     state = 'game-over'
+    wrapper.classList.remove('your-turn')
     sb.innerText = 'Play\nAgain'
     p.innerText = `game over!` 
     if(score > hs){
@@ -376,6 +380,7 @@ function gameOver(p, pExpected){
         if(autoGrid){ gameplayDifficulty = fullestGrid() } // the phone may have been turned mid-game
         genGrid()
         state = 'play-again'
+        sb.classList.remove('is-waiting') // "Play again" can be pressed
     }, 2500)
 }
 

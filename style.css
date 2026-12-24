@@ -145,7 +145,7 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 }
 /* Hover only on devices with a real pointer, so a tap on a phone doesn't leave it stuck on */
 @media (hover: hover){
-    #suttonButton:hover, #plus:hover, #minus:hover{
+    #suttonButton:not(.is-waiting):hover, #plus:hover, #minus:hover{
         transform: scale(1.06);
         box-shadow: 0 0 0 3px rgba(255,255,255,0.6);
     }
@@ -153,8 +153,13 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
         background-color: rgba(255,255,255,0.25);
     }
 }
-#suttonButton:active, #plus:active, #minus:active{
+#suttonButton:not(.is-waiting):active, #plus:active, #minus:active{
     transform: scale(0.95);
+}
+/* During a game Start only shows whose turn it is (script.js adds .is-waiting), so it stops
+   reacting to the pointer until it can be pressed again */
+#suttonButton.is-waiting{
+    cursor: default;
 }
 #plus, #minus{
     visibility: hidden;
@@ -262,6 +267,24 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
 .bright{
     border-color: white;
     box-shadow: 0 0 100px white;
+}
+/* While it is the player's turn (script.js adds .your-turn to the play area), a pad under the
+   pointer gets the same halo as Start and + / -. Not while Sutton shows the pattern or between
+   games, when pads can't be pressed. A lit pad keeps its own glow instead of the ring. */
+@media (hover: hover){
+    .your-turn .grid-item{
+        cursor: pointer;
+        transition: transform 0.12s;
+    }
+    .your-turn .grid-item:not(.bright){
+        transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .your-turn .grid-item:hover{
+        transform: scale(1.06);
+    }
+    .your-turn .grid-item:not(.bright):hover{
+        box-shadow: 0 0 0 3px rgba(255,255,255,0.6);
+    }
 }
 .noselect { /* https://stackoverflow.com/a/9314458/3911210 */
     -webkit-touch-callout: none; /* iOS Safari: no long-press menu on pads */
