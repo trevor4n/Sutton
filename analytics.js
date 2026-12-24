@@ -7,6 +7,11 @@
 // in Google Analytics). Test visits still count in the reports, under the address they came
 // from, unless the property's "Developer traffic" data filter is active.
 //
+// Browsers driven by a script are not visitors, so they are not measured either: test and
+// screenshot tools and many crawlers. They say so through navigator.webdriver, and headless
+// Chrome also names itself in its user agent. ?analytics=test still works in them, for checking
+// the tag itself.
+//
 // Google's script is fetched from googletagmanager.com and reports to google-analytics.com;
 // both are allowed by the Content-Security-Policy in netlify.toml.
 
@@ -71,6 +76,8 @@ function startAnalytics(id, testing){
 }
 
 let analyticsTest = new URLSearchParams(window.location.search).get('analytics') === 'test';
-if(GA_ID && (window.location.hostname === LIVE_HOST || analyticsTest)){
+let automated = navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent);
+let liveVisitor = window.location.hostname === LIVE_HOST && !automated;
+if(GA_ID && (liveVisitor || analyticsTest)){
     startAnalytics(GA_ID, analyticsTest);
 }
