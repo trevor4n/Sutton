@@ -28,8 +28,13 @@
 # game in an iframe; to embed it somewhere (a portfolio, say), add that site's origin there.
 # The googletagmanager.com and google-analytics.com entries are for visitor measurement
 # (analytics.js): Google's script comes from the first and reports to the second.
+# style-src allows the site's own stylesheet and one inline style block: the one inside the
+# trevs-monogram component, named by the sha256 fingerprint of its exact text. No other inline
+# style is allowed. scripts/fetch-monogram.mjs fails the build if that fingerprint and the
+# downloaded component ever disagree, which happens when the monogram version is raised: put the
+# fingerprint it prints here.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' https://images.unsplash.com https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' https://images.unsplash.com https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'sha256-MVzvhOTEWFq+fOQu30muYRDub+XdYBtwRnAjIJbQ7D8='; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"

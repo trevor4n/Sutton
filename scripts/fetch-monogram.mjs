@@ -25,7 +25,20 @@ const ICONS = ['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png']
 
 const fail = (msg) => { console.error(`\nfetch-monogram: ${msg}\n`); process.exit(1) }
 
+// The component styles itself with one inline <style> block. The site's Content-Security-Policy
+// (netlify.toml) allows that block by the fingerprint of its text and no other inline style, so
+// the two must agree or the monogram shows up unstyled. Checked on every build.
+const checkStyleFingerprint = () => {
+  const js = readFileSync(join(dest, 'trevs-monogram.js'), 'utf8')
+  const name = js.match(/<style>\$\{(\w+)\}<\/style>/)?.[1]
+  const css = name && js.match(new RegExp('\\b' + name + '=`([^`]*)`'))?.[1]
+  if (css === undefined || css === null || css.includes('${')) fail("could not read the monogram's style block from trevs-monogram.js. Work out its sha256 by hand and check style-src in netlify.toml.")
+  const want = `'sha256-${createHash('sha256').update(css).digest('base64')}'`
+  if (!readFileSync('netlify.toml', 'utf8').includes(want)) fail(`the monogram's style block has changed. Put ${want} in style-src in netlify.toml, in place of the sha256 there.`)
+}
+
 if (existsSync(marker) && readFileSync(marker, 'utf8') === `${version} ${sha256}` && ICONS.every((f) => existsSync(f))) {
+  checkStyleFingerprint()
   console.log(`fetch-monogram: trevs-monogram ${version} already in place`)
   process.exit(0)
 }
@@ -60,5 +73,6 @@ try { execFileSync('tar', ['-xzf', tarball, '-C', dest]) } finally { rmSync(tarb
 
 for (const f of ICONS) cpSync(join(dest, 'icons', f), f)
 rmSync(join(dest, 'icons'), { recursive: true, force: true }) // served from the site root only
+checkStyleFingerprint()
 writeFileSync(marker, `${version} ${sha256}`)
 console.log(`fetch-monogram: trevs-monogram ${version} downloaded and verified`)
