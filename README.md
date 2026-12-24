@@ -1,80 +1,122 @@
-# ![](https://ga-dash.s3.amazonaws.com/production/assets/logo-9f88ae6c9c3871690e33280fcf557f33.png) 
+# Sutton
 
-# Sutton - 🥝 A Fruity Memory Game! 🍍
-## FLEX 323, May 15, 2021
-![image](https://user-images.githubusercontent.com/44274876/118234244-b31bd700-b458-11eb-9727-4d4bd56e2c71.png)
+A Simon-style memory game played on fruit photos. Sutton flashes a pattern of pads, you repeat it, and the pattern grows by one each round.
 
+**[Play it in your browser](https://trevor4n-sutton.netlify.app/)**. It works on phones and desktops, with nothing to install.
 
-## &#x1F534; Introduction
-Sutton is the name of [the game!](https://trevor4n-sutton.netlify.app/) Users must think fast as they play a game of memory. Each round, a random **fruity** sequence is displayed to the player. Players must repeat the pattern using a fantastic input pad. Players can try their best to memorize longer and more challenging streaks!
+<p>
+  <img src="docs/desktop.jpg" alt="Sutton on a desktop: twelve pads in the middle, the controls on the left, the scores on the right" width="72%">
+  <img src="docs/phone.jpg" alt="Sutton on a phone: sixteen pads under the controls" width="24%">
+</p>
 
-## &#x1F534; Technologies used
- - HTML
- - CSS (Grid & Flex)
- - JavaScript
- - Fetch API
- - **[Unsplash API](https://unsplash.com/?utm_source=sutton&utm_medium=referral)**
- - **[Netlify (Hosted)](https://trevor4n-sutton.netlify.app/)**
+| | |
+|---|---|
+| Stack | HTML, CSS and JavaScript. No framework and no bundler. |
+| Hosting | Netlify, with one serverless function and one edge function |
+| Photos | An [Unsplash collection](https://unsplash.com/collections/9660118) of fruit, credited in the game |
+| Grid sizes | 4, 6, 8, 9, 12 or 16 pads |
+| Status | Finished and live. Built in 2021, reworked in 2026. |
 
-## &#x1F534; Installation Instructions
-  1. Clone this repo
-  2. Navigate to the locally established directory
-  3. Open index.html
+## What is worth reading
 
-## &#x1F534; MVP User Stories
- - [x] As a player, I want to be able to start a new game, so that I can play multiple times in a row.
- - [x] As a player, I want the game to light up a sequence of input pads, so that I have a pattern to reproduce.
- - [x] As a player, I want the game to animate the pads, so that I know my moves are registered.
- - [x] As a player, I want the game to track my score, so that I know how good my memory is and how long the pattern has become.
- - [x] As a player, I want the game to alert me when I make a mistake, so that I know the game is over.
+### The photo proxy
 
-## &#x1F534; Wireframes
-Simple Gameplay
-![image](https://user-images.githubusercontent.com/44274876/118238336-017fa480-b45e-11eb-91ae-991c63638c54.png)
-Challenging Gameplay
-![image](https://user-images.githubusercontent.com/44274876/118234244-b31bd700-b458-11eb-9727-4d4bd56e2c71.png)
-Game Over Condition
-![image](https://user-images.githubusercontent.com/44274876/118238085-ac439300-b45d-11eb-9432-9ef4fa64d4c6.png)
-Mobile Friendly View
+[`functions/token-hider/token-hider.mjs`](functions/token-hider/token-hider.mjs)
 
-![image](https://user-images.githubusercontent.com/44274876/118238268-e9a82080-b45d-11eb-9011-2a5ce8b499ec.png)
+The game needs an Unsplash API key, and a key in browser code is public. So the browser asks a Netlify Function, and the function asks Unsplash.
 
-## &#x1F534; Major Hurdles
-The biggest hurdle I overcame this project was ensuring there would be no animation clipping (due to asynchronous code). I was able to ensure that when the game sequence is displayed, animations don't overlap.  I also made sure that the user can play quickly and that the animations don't prevent input during their turn from being rejected. I implemented multiple tactics to satisfy animation timing requirements. That includes Promise statements, setTimeout functions, and async await calls.
+- The key travels in a request header on the server. It is never in a URL, a log line or the page.
+- The function serves one collection only. Any other ID gets a 400, so it cannot be used as a free proxy to Unsplash.
+- It returns only the three fields the game uses.
+- Netlify's CDN keeps a good answer for an hour and shares it across its edge servers. Unsplash sees about one request an hour, not one per visitor.
 
-*This project also served as a formal introduction to css... my first front-end UI!*
+### When the proxy fails
 
-### &#x1F535; Stretch Goals (Not Mandatory):
-- [x] Mobile friendly layout
-- [x] Adjustable difficulty (user can increase the quantity of unique memory pads)
-- [x] Integrate 3rd party API
-- [ ] Colorblind mode
+If the function errors, or returns too few photos for the largest grid, the game loads a saved list of 30 photos from [`fallback-photos.json`](fallback-photos.json). A rate limit or a missing key does not stop play.
 
-### Timeframes
-| Task | Priority | Estimated Time | Time Invested | Actual Time |
-| --- | :---: |  :---: | :---: | :---: |
-| Setting up site framework | H | 1.5 hrs| X hrs | 2 hrs |
-| Creating game logic | H |  4.25 hrs| X hrs | 5 hrs |
-| Styling game (css) | M | 4.25 hrs| X hrs |  6 hrs  |
-| Building out game animations (responsive styling) | M | 4 hrs|  X hrs | 8 hrs |
-| Accessibility Styling| L | 1 hrs| 0 hrs|  X hrs |
-| Adjustable game difficulty  | L | 4 hrs| X hrs |  4 hrs  |
-| Total | n/a | 25  hrs | X hrs  |  24 hrs|
+### Layout
 
-### Project Schedule
-|  Day | Deliverable | Status
-|---|---| ---|
-|5/3| Project proposal / wireframe pitch | complete
-|5/4| Site framework / start game logic | complete
-|5/5 | Finish game logic & css | complete
-|5/8| Responsive styling | complete
-|5/11| Accessibility / start adjustable difficulty | incomplete / complete
-|5/12| Finish adjustable difficulty & playtime based scoring | complete / incomplete
-|5/13| Persistent scoring w/ usernames | incomplete
-|5/14| Finalize MVP  | complete
-|5/14| Clean up stretch features | complete
-|5/14| Submit project as an issue to the cohort gallery | complete
-|5/14| Prepare for [demo](https://trevor4n-sutton.netlify.app/) | complete
-|5/15| Presentation | complete
+[`style.css`](style.css)
 
-### [Link to project proposal](https://git.generalassemb.ly/flex-323/project-1/issues/15)
+The page is one CSS grid with two arrangements and no layout code in JavaScript.
+
+- **Upright screens** stack the controls, the pads and the credits.
+- **Landscape screens**, from a phone on its side to a wide monitor, put the pads in one block in the middle with the controls on the left and the scores on the right. The pads are sized from the screen: as large as the height allows, smaller when a grid needs more rows.
+- The middle column is always as wide as the widest grid, so the plus and minus buttons do not move when they change the number of pads.
+- Each round button's click area is exactly what is drawn, hover ring included. A press does not shrink the button, because a shrinking button loses clicks made near its edge.
+- Turning a phone during a game keeps the same pads and the pattern in play, and sets them out again for the new shape.
+
+### Timing
+
+[`script.js`](script.js)
+
+- The game is a small state machine: `gathering`, `landing`, `game-sequence`, `input-phase`, `game-over`, `play-again`. Pads take input in one state only.
+- Each flash is a promise: 0.6 seconds lit, then 0.3 seconds dark. Sutton's pattern awaits each flash in turn, so flashes never overlap.
+- The page appears only once the fonts and every pad photo have loaded, with a 4 second cap.
+- Photos are reshuffled before every game.
+
+### Security headers
+
+[`netlify.toml`](netlify.toml)
+
+The site enforces a Content-Security-Policy.
+
+- Scripts load only from the site itself and Google's tag server.
+- Images load only from the site, Unsplash's image server and Google Analytics.
+- Inline styles are refused, except one style block inside the monogram component, which is allowed by the fingerprint of its text. The build fails if that fingerprint and the component ever disagree.
+- No other site can embed the game in a frame.
+
+The fonts are self-hosted.
+
+### Visitor measurement
+
+[`analytics.js`](analytics.js)
+
+Google Analytics counts visits on the live address only, so local runs and previews are not counted. One event per visit records which arrangement was shown and the size of the window, and three more record a game starting, a new best streak and a game ending.
+
+### AI crawlers
+
+[`netlify/edge-functions/block-ai-crawlers.js`](netlify/edge-functions/block-ai-crawlers.js) and [`robots.txt`](robots.txt)
+
+Crawlers that collect pages for AI training are asked to stay out in `robots.txt`, and the ones that name themselves are refused at Netlify's edge. Search engines are not affected.
+
+## Run it locally
+
+```bash
+git clone https://github.com/trevor4n/Sutton.git
+cd Sutton
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000`. With no API key, the game plays from the saved photo list.
+
+To run the function too, get a free key from [Unsplash Developers](https://unsplash.com/developers), copy `.env_sample` to `.env` and put the key in it:
+
+```
+UNSPLASH_URL=https://api.unsplash.com/collections/
+UNSPLASH_TOKEN=your_access_key
+```
+
+```bash
+npm run netlify -- dev
+```
+
+The Netlify CLI then serves the site and the function together.
+
+The monogram in the corner and the browser tab icon come from a private repository at build time. A fresh clone runs without them.
+
+## Known limits
+
+- There are no automated tests.
+- Start, plus, minus and the pads cannot be reached with a keyboard.
+- The high score lasts until the page is reloaded.
+
+## History
+
+Sutton was my first project at General Assembly's Software Engineering Immersive, presented on May 15, 2021. The [original write-up](https://github.com/trevor4n/Sutton/blob/ee6d13c/README.md) has the user stories, wireframes and schedule.
+
+In November and December 2026 I reworked it: the hardened function, the photo fallback, the security policy, self-hosted fonts, the two layouts, and visitor measurement.
+
+## Credits
+
+Photos are by Unsplash photographers, each credited in the game. The fonts are Bebas Neue and Roboto, both under the SIL Open Font License.
