@@ -228,6 +228,7 @@ body.ready{
     text-transform: uppercase;
     display: flex;
     align-items: center;
+    justify-content: center; /* "game over!" sits in the middle even when it fits on one line */
     overflow: hidden;
     /* 16vmin across, but never taller than its grid cell: when a screen is too short for that
        many rows, the pads shrink instead of overlapping */
@@ -460,6 +461,9 @@ trevs-monogram{
     }
     .grid-item{
         height: var(--pad);
+        /* the same share of the pad as upright (3vmin of 16vmin), so "game over!" fills a board
+           pad the way it fills an upright one */
+        font-size: calc(var(--pad) * 0.1875);
     }
     /* Streak and high score, one over the other with a rule between, level with the middle of the
        board and shown from the start so the right side is never empty */
