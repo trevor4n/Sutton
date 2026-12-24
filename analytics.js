@@ -2,8 +2,10 @@
 // device, and which of the game's layouts they were shown.
 //
 // It runs only on the live address, so local runs and deploy previews are not counted as
-// visitors. To check it anywhere else, add ?analytics=test to the address: the events then go
-// to the property's DebugView (Admin > DebugView in Google Analytics) and stay out of the reports.
+// visitors. To check it anywhere else, add ?analytics=test to the address: the events are then
+// marked as debug traffic and show in the property's DebugView (Admin > DebugView in Google
+// Analytics). They are left out of the reports only if the property's "Developer traffic" data
+// filter is active.
 //
 // Google's script is fetched from googletagmanager.com and reports to google-analytics.com;
 // both are allowed by the Content-Security-Policy in netlify.toml.
