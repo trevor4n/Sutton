@@ -1,0 +1,44 @@
+// Visitor measurement with Google Analytics 4: how many people open the game, on what kind of
+// device, and which of the game's layouts they were shown.
+//
+// It runs only on the live address, so local runs and deploy previews are not counted as
+// visitors. To check it anywhere else, add ?analytics=test to the address: the events then go
+// to the property's DebugView (Admin > DebugView in Google Analytics) and stay out of the reports.
+//
+// Google's script is fetched from googletagmanager.com and reports to google-analytics.com;
+// both are allowed by the Content-Security-Policy in netlify.toml.
+
+const GA_ID = ''; // the property's measurement ID, like G-XXXXXXXXXX. Empty turns measurement off.
+const LIVE_HOST = 'trevor4n-sutton.netlify.app';
+
+// Which of the four layouts the stylesheet is showing. The same tests as style.css.
+function layoutShown(){
+    if(window.matchMedia('(max-height: 500px) and (min-aspect-ratio: 7/4)').matches){ return 'sideways phone' }
+    if(window.matchMedia('(max-width: 800px) and (max-aspect-ratio: 3/4)').matches){ return 'upright phone' }
+    if(window.matchMedia('(min-width: 801px) and (min-aspect-ratio: 8/5)').matches){ return 'wide desktop' }
+    return 'standard' // tablets and squarer windows
+}
+
+function startAnalytics(id, testing){
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ window.dataLayer.push(arguments) };
+    window.gtag('js', new Date());
+    window.gtag('config', id, testing ? { debug_mode: true } : {});
+
+    let tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(tag);
+
+    // One event per visit, with the layout and the size of the window the game was drawn in.
+    // Google Analytics records phone, tablet or desktop and the screen's resolution by itself.
+    window.gtag('event', 'layout_shown', {
+        layout: layoutShown(),
+        viewport: window.innerWidth + 'x' + window.innerHeight
+    });
+}
+
+let analyticsTest = new URLSearchParams(window.location.search).get('analytics') === 'test';
+if(GA_ID && (window.location.hostname === LIVE_HOST || analyticsTest)){
+    startAnalytics(GA_ID, analyticsTest);
+}
