@@ -10,7 +10,7 @@
 // Google's script is fetched from googletagmanager.com and reports to google-analytics.com;
 // both are allowed by the Content-Security-Policy in netlify.toml.
 
-const GA_ID = ''; // the property's measurement ID, like G-XXXXXXXXXX. Empty turns measurement off.
+const GA_ID = 'G-79QX6PX4S8'; // the "Sutton" property's measurement ID. Empty turns measurement off.
 const LIVE_HOST = 'trevor4n-sutton.netlify.app';
 
 // Which of the four layouts the stylesheet is showing. The same tests as style.css.
