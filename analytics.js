@@ -2,10 +2,10 @@
 // device, and which of the game's layouts they were shown.
 //
 // It runs only on the live address, so local runs and deploy previews are not counted as
-// visitors. To check it anywhere else, add ?analytics=test to the address: the events are then
-// marked as debug traffic and show in the property's DebugView (Admin > DebugView in Google
-// Analytics). They are left out of the reports only if the property's "Developer traffic" data
-// filter is active.
+// visitors. To check it anywhere else, add ?analytics=test to the address: the layout_shown
+// event is then marked as debug traffic and shows in the property's DebugView (Admin > DebugView
+// in Google Analytics). Test visits still count in the reports, under the address they came
+// from, unless the property's "Developer traffic" data filter is active.
 //
 // Google's script is fetched from googletagmanager.com and reports to google-analytics.com;
 // both are allowed by the Content-Security-Policy in netlify.toml.
@@ -34,10 +34,14 @@ function startAnalytics(id, testing){
 
     // One event per visit, with the layout and the size of the window the game was drawn in.
     // Google Analytics records phone, tablet or desktop and the screen's resolution by itself.
-    window.gtag('event', 'layout_shown', {
+    let shown = {
         layout: layoutShown(),
         viewport: window.innerWidth + 'x' + window.innerHeight
-    });
+    };
+    // The debug mark has to ride on the event itself: set only on 'config' above, Google's tag
+    // did not pass it on (checked against the Sutton property, December 2026)
+    if(testing){ shown.debug_mode = true }
+    window.gtag('event', 'layout_shown', shown);
 }
 
 let analyticsTest = new URLSearchParams(window.location.search).get('analytics') === 'test';
