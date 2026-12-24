@@ -150,7 +150,7 @@ function grabSomeFruit(){
         console.log('retrieved ' + fruitBundle.length + ' records from the dataset!')
         // console.log(fruitBundle)
         state = 'landing'
-        shuffleFruit()
+        fruitBundle = shuffled(fruitBundle)
         gameplayDifficulty = fullestGrid()
         console.log(genGrid())
         scoreFramePhotos()        
@@ -180,14 +180,26 @@ if(window.matchMedia('(min-width: 801px)').matches){
 }
 
 // Pads show the first photos in fruitBundle; the collection lists similar fruit back to back,
-// so shuffle the whole list (Fisher-Yates) on load and after each game for a fresh mix
-function shuffleFruit(){
-    for(let i = fruitBundle.length - 1; i > 0; i--){
+// so the list is shuffled (Fisher-Yates) on load and again for each new game
+function shuffled(list){
+    let mix = list.slice()
+    for(let i = mix.length - 1; i > 0; i--){
         let j = Math.floor(Math.random() * (i + 1))
-        let swap = fruitBundle[i]
-        fruitBundle[i] = fruitBundle[j]
-        fruitBundle[j] = swap
+        let swap = mix[i]
+        mix[i] = mix[j]
+        mix[j] = swap
     }
+    return mix
+}
+
+// The next game's photos, picked when a game ends and fetched while "Play again" waits, so the
+// pads can change the moment it is pressed without showing empty circles
+let nextFruit = null
+function readyNextFruit(){
+    nextFruit = shuffled(fruitBundle)
+    nextFruit.slice(0, grid[grid.length - 1]).forEach((photo) => {
+        new Image().src = sizedPhoto(photo, 400) // the same address the pads use (see genGrid)
+    })
 }
 
 // Landscape screens show the pads as one board in the middle, with the controls at its sides.
@@ -317,6 +329,11 @@ async function suttonButton(){
         document.getElementById('streak').style.visibility = "visible"
         let gg = await genGrid()
         console.log(gg)
+    } else if(nextFruit){
+        // "Play again": new fruit for the new game
+        fruitBundle = nextFruit
+        nextFruit = null
+        genGrid()
     }
     setTimeout(()=>{
         starting = false
@@ -398,9 +415,12 @@ function gameOver(p, pExpected){
         pb.style.visibility = 'visible'
         mb.style.visibility = 'visible'
 
-        shuffleFruit() // new fruit for the next game
-        if(autoGrid){ gameplayDifficulty = fullestGrid() } // the phone may have been turned mid-game
-        genGrid()
+        // The pads keep their photos until "Play again" is pressed (see suttonButton)
+        readyNextFruit()
+        if(autoGrid && fullestGrid() !== gameplayDifficulty){ // the phone was turned mid-game
+            gameplayDifficulty = fullestGrid()
+            genGrid()
+        }
         state = 'play-again'
         sb.classList.remove('is-waiting') // "Play again" can be pressed
     }, 2500)
