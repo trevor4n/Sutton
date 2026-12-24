@@ -526,6 +526,14 @@ trevs-monogram{
     }
 }
 
+/* Deploy previews only: Netlify adds its review toolbar (the "Netlify Drawer") to every preview
+   page. The Content-Security-Policy in netlify.toml blocks its frame, and what is left is an
+   empty bar fixed over the bottom of the page, on top of the credits. Hide it. The live site
+   never gets it. */
+div[data-netlify-deploy-id]{
+    display: none !important;
+}
+
 /* ---------- The How to play pop-up ---------- */
 .modal-bg{
     position: fixed;
