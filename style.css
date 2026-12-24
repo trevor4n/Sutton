@@ -329,10 +329,25 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
     flex-shrink: 0; /* the button keeps its size; the credit gets the remaining width */
     white-space: nowrap;
 }
+/* The right of the footer: "Made by Trevor Foren", always shown, over the photo credit */
+.wrapped .credits{
+    min-width: 0;
+    font: 400 0.8rem/1.25 'Roboto', sans-serif;
+}
+.wrapped .made-by{
+    margin: 0;
+    white-space: nowrap;
+}
+.wrapped .made-by a{
+    color: black;
+    /* a taller, wider area to tap than the text alone; inline padding doesn't move the lines */
+    padding: 10px 4px 2px;
+    margin: 0 -4px;
+}
 .wrapped .credit{
     margin: 0;
     min-width: 0;
-    font: 400 0.8rem/1.25 'Roboto', sans-serif;
+    font: inherit;
     /* Small enough that long names fit on up to two lines inside the footer, so nothing is cut off */
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -566,25 +581,46 @@ body.ready .wrap, body.ready .wrapper, body.ready .wrapped{
         border-top: 2px solid black;
         padding-top: 4vmin;
     }
-    /* "How to play" sits on the same center line as Start and + / -, and the photo credit on the
+    /* "How to play" sits on the same center line as Start and + / -, and the credits on the
        same line as the scores, both the board's padding (4vmin) up from the bottom edge */
     .instructions{
         grid-area: difficulty;
         place-self: end center;
         margin: 0 0 4vmin;
     }
-    .wrapped .credit{
+    .wrapped .credits{
         grid-area: scores;
         place-self: end center;
         margin: 0 2vmin 4vmin;
         text-align: center;
+    }
+    .wrapped .credit{
         -webkit-line-clamp: 4; /* the side is narrower than the footer, so long names get more lines */
     }
-    /* The shortest screens (a small phone with its browser bars showing): smaller credit text, so
-       four lines of it still clear the high score */
-    @media (max-height: 280px){
-        .wrapped .credit{
+    /* Shorter screens (a small phone, or any phone with its browser bars showing): smaller credit
+       text, so "Made by" and four lines of photo credit still clear the high score */
+    @media (max-height: 340px){
+        .wrapped .credits{
             font-size: 0.7rem;
+        }
+    }
+    /* The smallest phones: the side column is narrow, so a long photo credit runs to four lines.
+       The scores tighten up a little to leave it room. */
+    @media (max-height: 340px) and (max-width: 640px){
+        .scores{
+            gap: 3vmin;
+        }
+        .info-number{
+            font-size: 13vmin;
+        }
+        #highScore{
+            padding-top: 3vmin;
+        }
+    }
+    /* ...and with their browser bars showing, the photo credit stops at three lines */
+    @media (max-height: 280px) and (max-width: 640px){
+        .wrapped .credit{
+            -webkit-line-clamp: 3;
         }
     }
 }
