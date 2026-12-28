@@ -12,6 +12,10 @@
 // Chrome also names itself in its user agent. ?analytics=test still works in them, for checking
 // the tag itself.
 //
+// Our own visits to the live address: open the game once with ?me, as on trevorforen.dev. That
+// visit and every later one in the same browser are not measured. ?me=off measures them again.
+// ?analytics=test still works in that browser.
+//
 // Google's script is fetched from googletagmanager.com and reports to google-analytics.com;
 // both are allowed by the Content-Security-Policy in netlify.toml.
 
@@ -75,9 +79,23 @@ function startAnalytics(id, testing){
     };
 }
 
-let analyticsTest = new URLSearchParams(window.location.search).get('analytics') === 'test';
+// Is this one of our own visits: opened with ?me now, or earlier in this browser?
+function isOwnVisit(query){
+    let countAgain = query.get('me') === 'off';
+    let asked = query.has('me') && !countAgain;
+    try {
+        if(countAgain){ window.localStorage.removeItem('ownVisits') }
+        else if(asked){ window.localStorage.setItem('ownVisits', '1') }
+        else { return window.localStorage.getItem('ownVisits') === '1' }
+    } catch(e) { /* storage blocked: ?me still works for the visit it is on */ }
+    return asked;
+}
+
+let query = new URLSearchParams(window.location.search);
+let analyticsTest = query.get('analytics') === 'test';
 let automated = navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent);
-let liveVisitor = window.location.hostname === LIVE_HOST && !automated;
+let ownVisit = isOwnVisit(query);
+let liveVisitor = window.location.hostname === LIVE_HOST && !automated && !ownVisit;
 if(GA_ID && (liveVisitor || analyticsTest)){
     startAnalytics(GA_ID, analyticsTest);
 }

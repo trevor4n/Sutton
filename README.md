@@ -72,7 +72,7 @@ The fonts are self-hosted.
 
 [`analytics.js`](analytics.js)
 
-Google Analytics counts visits on the live address only, so local runs and previews are not counted. One event per visit records which arrangement was shown and the size of the window, and three more record a game starting, a new best streak and a game ending.
+Google Analytics counts visits on the live address only, so local runs and previews are not counted. Opening the game once with `?me` keeps that browser's visits out too, and `?me=off` counts them again. One event per visit records which arrangement was shown and the size of the window, and three more record a game starting, a new best streak and a game ending.
 
 ### AI crawlers
 
@@ -107,7 +107,7 @@ The monogram in the corner and the browser tab icon come from a private reposito
 
 ## Known limits
 
-- There are no automated tests.
+- Only the visitor measurement has automated tests (`npm test`).
 - Start, plus, minus and the pads cannot be reached with a keyboard.
 - The high score lasts until the page is reloaded.
 
