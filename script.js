@@ -122,7 +122,7 @@ mb.addEventListener('click', () => {
 })
 
 // Tell analytics.js about a moment in the game. Does nothing when measurement is off
-// (no measurement ID, or not the live address), because analytics.js then defines no trackGame.
+// (no measurement ID, not the live address, or our own visit), because analytics.js then defines no trackGame.
 function track(moment, details){
     if(window.trackGame){ window.trackGame(moment, details) }
 }
