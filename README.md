@@ -103,7 +103,7 @@ npm run netlify -- dev
 
 The Netlify CLI then serves the site and the function together.
 
-The monogram in the corner and the browser tab icon come from a private repository at build time. A fresh clone runs without them.
+The monogram in the corner and the browser tab icon come from a private repository at build time. A fresh clone runs without them. The larger home screen icons are in this repository.
 
 ## Known limits
 
