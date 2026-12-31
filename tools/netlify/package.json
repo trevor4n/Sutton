@@ -1,0 +1,14 @@
+{
+  "name": "sutton-netlify-upload",
+  "private": true,
+  "description": "The Netlify CLI that .forgejo/workflows/deploy.yml uploads with, and the Deno it packs the edge function with. The game itself uses no packages.",
+  "dependencies": {
+    "deno": "2.9.9",
+    "netlify-cli": "27.33.0"
+  },
+  "overrides": {
+    "glob": "15.0.14",
+    "minimatch": "11.0.25",
+    "tar": "8.2.2"
+  }
+}

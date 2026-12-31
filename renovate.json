@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate opens package update pull requests on Forgejo. It never merges them.",
+  "extends": ["config:recommended"],
+  "automerge": false,
+  "schedule": ["* * 1 * *"],
+  "minimumReleaseAge": "14 days",
+  "prConcurrentLimit": 3,
+  "gitAuthor": "Renovate Bot <renovate-bot@noreply.invalid>",
+  "osvVulnerabilityAlerts": true
+}

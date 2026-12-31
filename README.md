@@ -103,11 +103,17 @@ npm run netlify -- dev
 
 The Netlify CLI then serves the site and the function together.
 
-The monogram in the corner and the browser tab icon come from a private repository at build time. A fresh clone runs without them. The larger home screen icons are in this repository.
+The monogram in the corner and the browser tab icon come from a private repository when the site is published. A fresh clone runs without them. The larger home screen icons are in this repository.
+
+## Publishing
+
+[`.forgejo/workflows/deploy.yml`](.forgejo/workflows/deploy.yml)
+
+My own Forgejo server tests every push, then uploads the site to Netlify: `main` to the live address, any other branch to a preview. The upload tool is pinned in [`tools/netlify`](tools/netlify).
 
 ## Known limits
 
-- Only the visitor measurement has automated tests (`npm test`).
+- Only the visitor measurement and the monogram download have automated tests (`npm test`).
 - Start, plus, minus and the pads cannot be reached with a keyboard.
 - The high score lasts until the page is reloaded.
 

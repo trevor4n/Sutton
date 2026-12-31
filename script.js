@@ -163,7 +163,7 @@ grabSomeFruit()
 
 // The monogram, in the bottom right corner after "Made by Trevor Foren". Phones show a small
 // still picture of it (in index.html). Desktop swaps that for the live 3D one, which phones never
-// download. It comes from the trevs-monogram release that the deploy downloads into
+// download. It comes from the trevs-monogram release that the publishing downloads into
 // /trevs-monogram/ (see scripts/fetch-monogram.mjs). If those files are missing, as when opening
 // index.html straight from the repo, the picture is removed and the game carries on without it.
 let madeBy = document.querySelector('.made-by')

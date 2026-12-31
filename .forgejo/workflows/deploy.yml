@@ -1,0 +1,85 @@
+# Tests every push, then downloads the monogram and publishes the site to Netlify.
+# A push to main updates the live site, https://trevor4n-sutton.netlify.app. A push to any other
+# branch publishes a preview at https://<branch>--trevor4n-sutton.netlify.app, which anyone with
+# the link can open.
+#
+# Needs these repo secrets (Settings -> Actions -> Secrets). Without all of them nothing is published:
+#   NETLIFY_AUTH_TOKEN            a Netlify personal access token
+#   NETLIFY_SITE_ID               the site's ID
+#   TREVS_MONOGRAM_FORGEJO_TOKEN  a Forgejo token that can only read the Trevs-monogram repo
+# The photo function's own settings (UNSPLASH_URL, UNSPLASH_TOKEN) stay in Netlify, where it runs.
+name: Website
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: "🧪 Run the quick code tests"
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm test # the site itself has no packages to install
+
+  netlify:
+    name: "🌐 Build and publish it"
+    needs: test
+    runs-on: docker
+    steps:
+      - name: Check the secrets are set
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          TREVS_MONOGRAM_FORGEJO_TOKEN: ${{ secrets.TREVS_MONOGRAM_FORGEJO_TOKEN }}
+        run: |
+          missing=""
+          [ -n "$NETLIFY_AUTH_TOKEN" ] || missing="$missing NETLIFY_AUTH_TOKEN"
+          [ -n "$NETLIFY_SITE_ID" ] || missing="$missing NETLIFY_SITE_ID"
+          [ -n "$TREVS_MONOGRAM_FORGEJO_TOKEN" ] || missing="$missing TREVS_MONOGRAM_FORGEJO_TOKEN"
+          if [ -n "$missing" ]; then
+            echo "Nothing was published. Missing repo secrets:$missing" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the monogram
+        env:
+          FORGE_URL: ${{ github.server_url }}
+          TREVS_MONOGRAM_FORGEJO_TOKEN: ${{ secrets.TREVS_MONOGRAM_FORGEJO_TOKEN }}
+        run: npm run monogram
+
+      # The upload tool, and the Deno it packs the edge function with, have their own lockfile.
+      # Installed here, in a step without any token.
+      - name: Install the Netlify CLI
+        run: npm ci --ignore-scripts --prefix tools/netlify
+
+      # Sends the site's files, the function, the edge function and netlify.toml's headers.
+      # --no-build: the download above is the whole build. The CLI leaves out node_modules and
+      # every file whose name starts with a dot.
+      - name: Publish to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          export PATH="$PWD/tools/netlify/node_modules/.bin:$PATH"
+          msg="${BRANCH} $(printf '%.7s' "$SHA")"
+          if [ "$BRANCH" = "main" ]; then
+            netlify deploy --no-build --dir . --prod --message "$msg"
+          else
+            # Netlify allows lowercase letters, digits and hyphens here, 37 at most.
+            alias=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' '-' | sed 's/^-//' | cut -c1-37 | sed 's/-$//')
+            netlify deploy --no-build --dir . --alias "$alias" --message "$msg"
+          fi

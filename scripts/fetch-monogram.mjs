@@ -1,22 +1,24 @@
 // Downloads the pinned trevs-monogram release (the 3D monogram, its still pictures and the
-// browser tab icons) from the private trevor4n/trevs-monogram repo:
+// browser tab icons) from the private Trevs-monogram repo on our own Forgejo server:
 //   ./trevs-monogram/                                      published at /trevs-monogram/
 //   ./favicon.ico, favicon-16x16.png, favicon-32x32.png    the tab icon, at the site root
 // All of these are gitignored.
 //
-// Netlify runs this as the build command (netlify.toml). The version and checksum are pinned
-// in package.json ("trevsMonogram"). Needs a GitHub token that can read that repo:
-//   - on the host: the TREVS_MONOGRAM_TOKEN environment variable (fine-grained, read-only Contents)
-//   - on your own machine: nothing to set, it uses the GitHub CLI's login (`gh auth token`)
-// Fails the build if the download or checksum is wrong. Without the files the game still
-// works: the monogram simply doesn't appear (see script.js).
+// Run by .forgejo/workflows/deploy.yml before it publishes, or by hand: npm run monogram. The
+// version and checksum are pinned in package.json ("trevsMonogram"). Needs two environment variables:
+//   FORGE_URL                      the server's https address (private network only)
+//   TREVS_MONOGRAM_FORGEJO_TOKEN   a token limited to that one repo, with read access to
+//                                  repositories and nothing else
+// Fails if the download or checksum is wrong, so nothing is published. Without the files the game
+// still works: the monogram simply doesn't appear (see script.js).
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const REPO = 'trevor4n/trevs-monogram'
+const FORGE = (process.env.FORGE_URL ?? '').replace(/\/+$/, '')
+const REPO = 'TrevorForen/Trevs-monogram'
 const ASSET = 'trevs-monogram-dist.tar.gz'
 const { version, sha256 } = JSON.parse(readFileSync('package.json', 'utf8')).trevsMonogram
 const dest = 'trevs-monogram'
@@ -43,24 +45,20 @@ if (existsSync(marker) && readFileSync(marker, 'utf8') === `${version} ${sha256}
   process.exit(0)
 }
 
-let token = process.env.TREVS_MONOGRAM_TOKEN || process.env.TUN_MONOGRAM_TOKEN // the older variable name still works
-if (!token) {
-  try { token = execFileSync('gh', ['auth', 'token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { /* no GitHub CLI */ }
-}
-if (!token) fail('no GitHub token. Set TREVS_MONOGRAM_TOKEN (read-only Contents access to trevor4n/trevs-monogram), or log in with the GitHub CLI.')
+if (!FORGE.startsWith('https://')) fail("FORGE_URL must be the Forgejo server's https address.")
+const token = process.env.TREVS_MONOGRAM_FORGEJO_TOKEN
+if (!token) fail(`no Forgejo token. Set TREVS_MONOGRAM_FORGEJO_TOKEN (read-only repository access to ${REPO}, no other repo).`)
 
-const api = async (path, accept) => {
-  const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'sutton-fetch-monogram' },
+// Never follows a redirect, so the token can't reach another address. Forgejo sends the file itself,
+// and answers a missing or refused token with a redirect to its sign-in page.
+let res
+try {
+  res = await fetch(`${FORGE}/${REPO}/releases/download/v${version}/${ASSET}`, {
+    headers: { Authorization: `token ${token}` }, redirect: 'manual',
   })
-  if (!res.ok) fail(`GitHub answered ${res.status} for ${path}. Check that the token can read ${REPO} and that release v${version} exists.`)
-  return res
-}
-
-const release = await (await api(`releases/tags/v${version}`, 'application/vnd.github+json')).json()
-const asset = release.assets.find((a) => a.name === ASSET)
-if (!asset) fail(`release v${version} has no ${ASSET}`)
-const bytes = Buffer.from(await (await api(`releases/assets/${asset.id}`, 'application/octet-stream')).arrayBuffer())
+} catch (e) { fail(`could not reach ${FORGE} (${e.cause?.code ?? e.name}). It is only reachable on the private network.`) }
+if (res.status !== 200) fail(`Forgejo answered ${res.status} for v${version}. Check that the token can read ${REPO} and that release v${version} has ${ASSET}.`)
+const bytes = Buffer.from(await res.arrayBuffer())
 
 const got = createHash('sha256').update(bytes).digest('hex')
 if (got !== sha256) fail(`checksum mismatch for v${version}.\n  expected ${sha256}\n  got      ${got}\nIf the release was rebuilt on purpose, update "trevsMonogram.sha256" in package.json.`)

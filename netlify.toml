@@ -1,6 +1,7 @@
 [build]
-  # The site is served as committed and Netlify bundles the function itself. The one build
-  # step downloads the monogram (private trevs-monogram repo) into ./trevs-monogram/.
+  # Netlify doesn't build this site. .forgejo/workflows/deploy.yml does, on our own server:
+  # it runs this command, which downloads the monogram (private trevs-monogram repo) into
+  # ./trevs-monogram/, then uploads the folder, the functions and the headers below.
   command = "node scripts/fetch-monogram.mjs"
   functions = "/functions"
   publish = "."
