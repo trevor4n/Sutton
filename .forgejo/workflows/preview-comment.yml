@@ -1,0 +1,33 @@
+# Posts the preview link and its QR code when a pull request is opened or updated and the
+# preview of its commit is already up. It builds and publishes nothing. If the preview is still
+# on its way, deploy.yml posts the comment when it finishes.
+#
+# pull_request_target runs main's copy of this file and of the script, never the pull request's
+# code, so nobody else's code gets the token. (Forgejo treats a pull request made with
+# refs/for/main like one from a fork, so a plain pull_request run could not comment on it.)
+# Keep it that way: don't check out the pull request here.
+name: Preview card
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+jobs:
+  comment:
+    name: "📱 Post the link and QR code"
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Comment on the pull request
+        env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+          FORGE_URL: ${{ github.server_url }}
+          FORGE_API: ${{ github.api_url }}
+          FORGE_REPO: ${{ github.repository }}
+          FORGE_TOKEN: ${{ github.token }} # the run's own token, not a repo secret
+        run: node .forgejo/preview/preview.mjs comment

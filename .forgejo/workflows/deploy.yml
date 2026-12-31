@@ -26,6 +26,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm test # the site itself has no packages to install
+      - name: Test the preview card
+        run: |
+          npm ci --ignore-scripts --prefix .forgejo/preview
+          npm test --prefix .forgejo/preview
 
   netlify:
     name: "🌐 Build and publish it"
@@ -63,6 +67,10 @@ jobs:
       - name: Install the Netlify CLI
         run: npm ci --ignore-scripts --prefix tools/netlify
 
+      - name: Install what draws the QR code
+        if: github.ref_name != 'main'
+        run: npm ci --ignore-scripts --omit=dev --prefix .forgejo/preview
+
       # Sends the site's files, the function, the edge function and netlify.toml's headers.
       # --no-build: the download above is the whole build. The CLI leaves out node_modules and
       # every file whose name starts with a dot.
@@ -72,6 +80,7 @@ jobs:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
         run: |
           set -eu
           export PATH="$PWD/tools/netlify/node_modules/.bin:$PATH"
@@ -79,7 +88,48 @@ jobs:
           if [ "$BRANCH" = "main" ]; then
             netlify deploy --no-build --dir . --prod --message "$msg"
           else
-            # Netlify allows lowercase letters, digits and hyphens here, 37 at most.
-            alias=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' '-' | sed 's/^-//' | cut -c1-37 | sed 's/-$//')
-            netlify deploy --no-build --dir . --alias "$alias" --message "$msg"
+            # Publishes the QR code with the preview, and keeps Netlify's answer for the next step, in
+            # a file that starts with a dot so that it isn't published.
+            node .forgejo/preview/preview.mjs files
+            alias=$(node .forgejo/preview/preview.mjs alias)
+            netlify deploy --no-build --dir . --alias "$alias" --message "$msg" --json > .deploy.json
+            cat .deploy.json
           fi
+
+      # If this commit has an open pull request, adds the preview link and its QR code there, or
+      # updates them. If it doesn't yet, preview-comment.yml does this when one is opened.
+      - name: Comment on the pull request
+        if: github.ref_name != 'main'
+        continue-on-error: true # the preview is already up, so a failed comment isn't a failed deploy
+        env:
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          DEPLOY_JSON: .deploy.json
+          FORGE_URL: ${{ github.server_url }}
+          FORGE_API: ${{ github.api_url }}
+          FORGE_REPO: ${{ github.repository }}
+          FORGE_TOKEN: ${{ github.token }} # the run's own token, not a repo secret
+        run: node .forgejo/preview/preview.mjs comment
+
+  # Says on the pull request that the latest push failed, so an older preview isn't mistaken for
+  # it. The next good push replaces the message. The run itself still shows as failed.
+  warn:
+    name: "🚧 If that failed, mark the preview as out of date" # shows as skipped when all is well
+    needs: [test, netlify]
+    if: failure() && github.ref_name != 'main'
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Comment on the pull request
+        env:
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          FORGE_URL: ${{ github.server_url }}
+          FORGE_API: ${{ github.api_url }}
+          FORGE_REPO: ${{ github.repository }}
+          FORGE_TOKEN: ${{ github.token }} # the run's own token, not a repo secret
+        run: node .forgejo/preview/preview.mjs failed

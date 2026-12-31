@@ -1,0 +1,16 @@
+{
+  "name": "sutton-preview-card",
+  "private": true,
+  "description": "What the pull request preview card is made with. The game itself uses no packages. Kept in a folder that starts with a dot, which is never uploaded to the site.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test preview.test.mjs qr.test.mjs"
+  },
+  "dependencies": {
+    "uqr": "0.1.3"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "jsqr": "1.4.0"
+  }
+}

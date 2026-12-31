@@ -9,5 +9,10 @@ node_modules/
 .env
 .netlify
 
+# made while a preview is published
+/preview-qr.svg
+/preview.json
+.deploy.json
+
 # testing
 bundle_sample.js

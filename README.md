@@ -109,7 +109,7 @@ The monogram in the corner and the browser tab icon come from a private reposito
 
 [`.forgejo/workflows/deploy.yml`](.forgejo/workflows/deploy.yml)
 
-My own Forgejo server tests every push, then uploads the site to Netlify: `main` to the live address, any other branch to a preview. The upload tool is pinned in [`tools/netlify`](tools/netlify).
+My own Forgejo server tests every push, then uploads the site to Netlify: `main` to the live address, any other branch to a preview. Each pull request gets a comment with its preview's link and QR code. The upload tool is pinned in [`tools/netlify`](tools/netlify).
 
 ## Known limits
 
