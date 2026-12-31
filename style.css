@@ -250,6 +250,15 @@ body.ready{
     box-shadow: 0 0 100px white;
     z-index: 0;
 }
+/* The wrong pad, while it says "game over!". Its photo is darkened behind the words: at 0.6, white
+   text has a contrast of at least 5.7 to 1 even on a pure white photo. */
+.is-over::before{
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1; /* over the photo, under the words */
+    background: rgba(0,0,0,0.6);
+}
 /* While it is the player's turn (script.js adds .your-turn to the play area), a pad under the
    pointer gets the same halo as Start and + / -. Not while Sutton shows the pattern or between
    games, when pads can't be pressed. A lit pad keeps its own glow instead of the ring. */

@@ -97,6 +97,63 @@ test('a whole game: right rounds, a wrong pad, game over and play again', async 
   await expect(number(page, 'highScore'), 'the high score is kept').toHaveText(String(ROUNDS))
 })
 
+test('a second quick tap on a pad lights it again', async ({ page, isMobile }) => {
+  await open(page)
+  await watchPattern(page)
+  await press(start(page), isMobile)
+  await myTurn(page)
+  const pad = pads(page).last()
+  const lit = await pad.evaluate((el) => new Promise((resolve) => {
+    const seen = []
+    const began = performance.now()
+    let was = false
+    new MutationObserver(() => {
+      const bright = el.classList.contains('bright')
+      if (bright !== was) seen.push([bright ? 'lit' : 'dark', performance.now() - began])
+      was = bright
+    }).observe(el, { attributes: true, attributeFilter: ['class'] })
+    // Two calls into the game itself, as a player only has one press left in the first round
+    suttonShow(el)
+    setTimeout(() => suttonShow(el), 250)
+    setTimeout(() => resolve(seen), 1300)
+  }))
+  expect(lit.map(([what]) => what)).toEqual(['lit', 'dark', 'lit', 'dark'])
+  expect(lit[3][1], 'the second one is shown in full').toBeGreaterThan(800)
+})
+
+test('"game over!" can be read on a pure white photo', async ({ page, isMobile, problems }) => {
+  test.skip(live, 'needs a stand-in photo')
+  await page.unroute('https://images.unsplash.com/**')
+  await page.route('https://images.unsplash.com/**', (route) => route.fulfill({
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9" fill="#fff"/></svg>',
+    contentType: 'image/svg+xml', headers: { 'Access-Control-Allow-Origin': '*' },
+  }))
+  await open(page)
+  await watchPattern(page)
+  await press(start(page), isMobile)
+  const [right] = await myTurn(page)
+  const wrong = pads(page).and(page.locator(`:not(#${right})`)).first()
+  await press(wrong, isMobile)
+  await expect(wrong).toHaveText('game over!')
+
+  // The colour behind the words, as drawn: from a picture of the pad with the words hidden
+  await wrong.evaluate((el) => { el.style.color = 'transparent'; el.style.textShadow = 'none' })
+  const picture = (await wrong.screenshot()).toString('base64')
+  // Playwright adds a stylesheet of its own for a picture, which the security policy refuses in WebKit
+  problems.splice(0, Infinity, ...problems.filter((p) => !p.includes('Refused to apply a stylesheet')))
+  const contrast = await page.evaluate(async (data) => {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+    const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height })
+    const context = canvas.getContext('2d')
+    context.drawImage(bitmap, 0, 0)
+    const [level] = context.getImageData(bitmap.width / 2, bitmap.height / 2, 1, 1).data // grey, so one channel says it all
+    const light = level / 255 <= 0.04045 ? level / 255 / 12.92 : ((level / 255 + 0.055) / 1.055) ** 2.4
+    return 1.05 / (light + 0.05)
+  }, picture)
+  expect(contrast).toBeGreaterThanOrEqual(4.5)
+})
+
 test('every pad shows a photo from the photo function', async ({ page }) => {
   const answered = page.waitForResponse((r) => r.url().includes(PHOTOS))
   await open(page)

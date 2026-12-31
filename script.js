@@ -19,6 +19,7 @@ let starting = false // true during the lead-in after Start is clicked
 const LEAD_IN = 800 // from pressing Start to the first pad lighting up (was 2000)
 const PAD_LIT = 600 // how long a pad stays lit (was 750)
 const PAD_GAP = 300 // the dark pause after a pad, before the next one lights (was 500)
+const PAD_BLINK = 100 // how long a pad that is still lit goes dark when it is pressed again
 let pads = []
 let gameSeq = []
 let playerSeq =  []
@@ -360,9 +361,16 @@ async function gameSequence(){
 
 function suttonShow(p){
     return new Promise(resolve => {
-        p.classList.add("bright") //pad immediately flashes white
+        // A pad pressed again while still lit blinks off and lights again, so both presses show.
+        // Only its newest press may light it or put it out.
+        let press = p.press = (p.press || 0) + 1
+        let light = () => { if(p.press === press){ p.classList.add("bright") } } //pad flashes white
+        if(p.classList.contains("bright")){
+            p.classList.remove("bright")
+            setTimeout(light, PAD_BLINK)
+        } else { light() }
         setTimeout(() => { //the pad resets
-            p.classList.remove("bright") //STRETCH - increase the luminosity of the pressed pad instead
+            if(p.press === press){ p.classList.remove("bright") } //STRETCH - increase the luminosity of the pressed pad instead
             setTimeout(() => {resolve('pad shown')}, PAD_GAP) //after the dark pause, promise is returned
         }, PAD_LIT)
     })
@@ -405,6 +413,7 @@ function gameOver(p, pExpected){
     wrapper.classList.remove('your-turn')
     sb.innerText = 'Play\nAgain'
     p.innerText = `game over!` 
+    p.classList.add('is-over') // CSS darkens its photo, so the words can be read on a pale one
     if(score > hs){
         document.getElementById('highScore').style.visibility = "visible"
         setHighScore(score)
@@ -412,6 +421,7 @@ function gameOver(p, pExpected){
     }
     setTimeout(() => {
         p.innerText = ''
+        p.classList.remove('is-over')
         pb.style.visibility = 'visible'
         mb.style.visibility = 'visible'
 
