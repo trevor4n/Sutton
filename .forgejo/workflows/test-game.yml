@@ -1,0 +1,136 @@
+# Plays the game in Chrome, Edge, Firefox and Safari's engine, at desktop and phone sizes, and has
+# Google's Lighthouse score it for accessibility, search and best practices (.forgejo/checks). Every
+# push to a branch other than main checks that push's own files, unless the branch changes nothing
+# that matters (needs-checks.mjs). A stand-in answers for Unsplash, so no key is needed.
+# Every Monday, and when started by hand, it plays on the live site instead, with Unsplash's real
+# photos, because that can break without a push.
+# Kept apart from deploy.yml, so a failure here never stops a deploy.
+#
+# Needs the TREVS_MONOGRAM_FORGEJO_TOKEN repo secret for the monogram (see deploy.yml).
+name: Game
+
+on:
+  push:
+    branches-ignore:
+      - main # merges are fast-forward, so the same commit was checked on its branch
+  schedule:
+    - cron: "30 16 * * 1" # Mondays, 16:30 UTC, an hour after Port's
+  workflow_dispatch:
+
+jobs:
+  # The runner does one job at a time, longest-waiting first, and a job that needs another starts
+  # waiting when that one ends. This gives the preview time to get in line ahead of the checks:
+  # its own job (deploy.yml) waits for the code tests. It works because deploy.yml comes first
+  # by name. Nothing here depends on the preview, so the checks run even if it fails.
+  # Meanwhile it decides whether the slow jobs are needed. If it breaks, they run.
+  queue:
+    name: "🔎 Check if this change needs testing"
+    runs-on: docker
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.changed.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all of it, to compare the branch with main
+          persist-credentials: false
+      - id: changed
+        run: node .forgejo/checks/needs-checks.mjs
+
+  browsers:
+    name: "🧭 Play it in Chrome, Edge, Firefox and Safari's engine"
+    needs: queue
+    if: always() && needs.queue.outputs.run != 'no'
+    runs-on: docker
+    timeout-minutes: 25
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Download the monogram
+        if: github.event_name == 'push'
+        env:
+          FORGE_URL: ${{ github.server_url }}
+          TREVS_MONOGRAM_FORGEJO_TOKEN: ${{ secrets.TREVS_MONOGRAM_FORGEJO_TOKEN }}
+        run: npm run monogram
+      - run: npm ci --ignore-scripts # no package needs its install script
+        working-directory: .forgejo/checks
+      - run: npx playwright install --with-deps chrome msedge firefox webkit
+        working-directory: .forgejo/checks
+
+      - name: Play this push's game
+        if: github.event_name == 'push'
+        working-directory: .forgejo/checks
+        run: npm run browsers
+
+      - name: Play on the live site
+        if: github.event_name != 'push'
+        working-directory: .forgejo/checks
+        env:
+          LIVE: "1"
+        run: npm run browsers
+
+  lighthouse:
+    name: "💡 Score it"
+    needs: queue
+    if: always() && github.event_name == 'push' && needs.queue.outputs.run != 'no'
+    runs-on: docker
+    timeout-minutes: 15
+    outputs:
+      scores: ${{ steps.measure.outputs.scores }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Download the monogram
+        env:
+          FORGE_URL: ${{ github.server_url }}
+          TREVS_MONOGRAM_FORGEJO_TOKEN: ${{ secrets.TREVS_MONOGRAM_FORGEJO_TOKEN }}
+        run: npm run monogram
+      - run: npm ci --ignore-scripts # no package needs its install script
+        working-directory: .forgejo/checks
+      - run: npx playwright install --with-deps chrome
+        working-directory: .forgejo/checks
+      - name: Measure it as a phone and as a desktop
+        id: measure
+        working-directory: .forgejo/checks
+        run: npm run lighthouse
+
+  # Only this job gets the token, and it runs main's copy of the script, never the branch's.
+  # Keep it that way: don't check out the branch here.
+  comment:
+    name: "📊 Post the scores"
+    needs: lighthouse
+    if: always() && needs.lighthouse.result != 'skipped'
+    runs-on: docker
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Comment on the pull request
+        env:
+          SCORES: ${{ needs.lighthouse.outputs.scores }}
+          RESULT: ${{ needs.lighthouse.result }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          FORGE_URL: ${{ github.server_url }}
+          FORGE_API: ${{ github.api_url }}
+          FORGE_REPO: ${{ github.repository }}
+          FORGE_TOKEN: ${{ github.token }} # the run's own token, not a repo secret
+        run: |
+          if [ -f .forgejo/checks/lighthouse-comment.mjs ]; then node .forgejo/checks/lighthouse-comment.mjs
+          else echo "main doesn't have the comment script yet"; fi

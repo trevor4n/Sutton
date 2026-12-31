@@ -30,6 +30,8 @@ jobs:
         run: |
           npm ci --ignore-scripts --prefix .forgejo/preview
           npm test --prefix .forgejo/preview
+      - name: Test the check scripts
+        run: npm test --prefix .forgejo/checks # needs none of that folder's packages
 
   netlify:
     name: "🌐 Build and publish it"

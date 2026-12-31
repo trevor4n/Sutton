@@ -1,0 +1,15 @@
+{
+  "name": "sutton-checks",
+  "private": true,
+  "description": "The browser check and Lighthouse. The game itself uses no packages. Kept in a folder that starts with a dot, which is never uploaded to the site.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test checks.test.mjs",
+    "browsers": "playwright test",
+    "lighthouse": "node lighthouse.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "lighthouse": "13.8.0"
+  }
+}

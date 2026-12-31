@@ -14,5 +14,9 @@ node_modules/
 /preview.json
 .deploy.json
 
+# Claude's working files and the private roadmap: never committed
+/.claude/
+/ROADMAP.md
+
 # testing
 bundle_sample.js

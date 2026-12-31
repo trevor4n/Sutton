@@ -7,5 +7,12 @@
   "minimumReleaseAge": "14 days",
   "prConcurrentLimit": 3,
   "gitAuthor": "Renovate Bot <renovate-bot@noreply.invalid>",
-  "osvVulnerabilityAlerts": true
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "One pull request for all the small updates",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch updates"
+    }
+  ]
 }

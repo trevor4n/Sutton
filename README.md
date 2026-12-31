@@ -111,9 +111,13 @@ The monogram in the corner and the browser tab icon come from a private reposito
 
 My own Forgejo server tests every push, then uploads the site to Netlify: `main` to the live address, any other branch to a preview. Each pull request gets a comment with its preview's link and QR code. The upload tool is pinned in [`tools/netlify`](tools/netlify).
 
+[`.forgejo/workflows/test-game.yml`](.forgejo/workflows/test-game.yml)
+
+When a branch changes something visitors load, a second workflow plays whole games on it in Chrome, Edge, Firefox and Safari's engine, at desktop and phone sizes, and has Lighthouse score it. Every Monday it plays on the live site. A stand-in answers for Unsplash, so the tests need no key. To run them yourself, see [`.forgejo/checks`](.forgejo/checks).
+
 ## Known limits
 
-- Only the visitor measurement and the monogram download have automated tests (`npm test`).
+- Safari is tested with its engine on Linux, not on a real iPhone.
 - Start, plus, minus and the pads cannot be reached with a keyboard.
 - The high score lasts until the page is reloaded.
 
