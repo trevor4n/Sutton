@@ -6,6 +6,7 @@
   "schedule": ["* * 1 * *"],
   "minimumReleaseAge": "14 days",
   "prConcurrentLimit": 3,
+  "rebaseWhen": "behind-base-branch",
   "gitAuthor": "Renovate Bot <renovate-bot@noreply.invalid>",
   "osvVulnerabilityAlerts": true,
   "packageRules": [
