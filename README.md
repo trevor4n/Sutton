@@ -123,7 +123,7 @@ When a branch changes something visitors load, a second workflow plays whole gam
 
 ## History
 
-Sutton was my first project at General Assembly's Software Engineering Immersive, presented on May 15, 2021. The [original write-up](https://github.com/trevor4n/Sutton/blob/ee6d13c/README.md) has the user stories, wireframes and schedule.
+Sutton was my first project at General Assembly's Software Engineering Immersive, presented on May 15, 2021. The [original write-up](https://github.com/trevor4n/Sutton/blob/ca86674/README.md) has the user stories, wireframes and schedule.
 
 In November and December 2026 I reworked it: the hardened function, the photo fallback, the security policy, self-hosted fonts, the two layouts, and visitor measurement.
 
