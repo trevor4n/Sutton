@@ -17,7 +17,7 @@ jobs:
     name: "📱 Post the link and QR code"
     runs-on: docker
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v4
